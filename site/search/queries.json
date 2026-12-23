@@ -1,0 +1,22 @@
+[
+  { "query": "I need a skill for unit testing", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "vitest", "expect": "vitest-kit" },
+  { "query": "write unit tests", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "skill for testing typescript", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "how to mock fetch", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "mocking", "expect": "vitest-kit" },
+  { "query": "fake LLM provider", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "fixed clock in tests", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "fake timers", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "avoid snapshots", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "cleanup after each test", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "review my test file", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "flaky tests time zone", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "plugin for typescript tests", "expect": "vitest-kit" },
+  { "query": "test ts", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "stub environment variables", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "assertions with comments", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "unit-testing", "expect": "vitest-kit/skill/unit-testing" },
+  { "query": "vitset", "expect": "vitest-kit" },
+  { "query": "reliable tests", "expect": "vitest-kit" }
+]

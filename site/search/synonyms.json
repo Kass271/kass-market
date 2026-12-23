@@ -1,0 +1,13 @@
+{
+  "test": ["testing", "tests"],
+  "tests": ["testing", "test"],
+  "spec": ["test", "testing"],
+  "ts": ["typescript"],
+  "stub": ["mock", "mocks", "mocking"],
+  "fake": ["mock", "mocks", "mocking"],
+  "date": ["clock", "time"],
+  "ai": ["llm"],
+  "db": ["database", "postgres", "sql"],
+  "ui": ["component", "react", "interface"],
+  "pr": ["review", "pull"]
+}

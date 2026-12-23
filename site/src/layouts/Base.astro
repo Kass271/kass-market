@@ -1,0 +1,62 @@
+---
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { getCatalog } from '../catalog/index.ts';
+import SetCount from '../components/SetCount.tsx';
+import ThemeToggle from '../components/ThemeToggle.tsx';
+import { GITHUB } from '../config.ts';
+import { formatDate, href } from '../lib/format.ts';
+
+interface Props { title?: string; description?: string; tall?: boolean }
+const { marketplace, commit, builtAt, artifacts } = getCatalog();
+const { title, description = marketplace.description, tall = false } = Astro.props;
+const plugins = artifacts.filter((a) => a.type === 'plugin').map((a) => a.name);
+const pages = [['/', 'Catalog'], ['/whats-new/', "What's new"], ['/getting-started/', 'Get started']] as const;
+const current = (path: string) => (Astro.url.pathname.replace(/\/?$/, '/') === href(path) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} – ${marketplace.name}` : `${marketplace.name} catalog`}</title>
+    <meta name="description" content={description} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      // Before first paint, so a saved light theme never flashes dark.
+      try { if (localStorage.getItem('km-theme') === 'light') document.documentElement.dataset.scheme = 'light'; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href={href('/')}>{marketplace.name}</a>
+        <nav aria-label="Main">
+          {pages.map(([path, label]) => <a href={href(path)} aria-current={current(path)}>{label}</a>)}
+          <a href={href('/set/')} aria-current={current('/set/')}>My set <SetCount client:load plugins={plugins} /></a>
+        </nav>
+        <ThemeToggle client:load />
+      </div>
+      <div class:list={['awning', { tall }]} aria-hidden="true"></div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <span>Built from <a href={`${GITHUB}/commit/${commit}`}>{commit.slice(0, 7)}</a> on {formatDate(builtAt)}</span>
+        <a href={GITHUB}>GitHub</a>
+        <a href={href('/catalog.json')}>catalog.json</a>
+      </div>
+    </footer>
+    <script is:inline define:vars={{ home: href('/#q') }}>
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select')) return;
+        e.preventDefault();
+        const field = document.getElementById('q');
+        if (field) field.focus();
+        else location.href = home;
+      });
+    </script>
+  </body>
+</html>

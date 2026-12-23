@@ -1,0 +1,87 @@
+---
+import { getCatalog } from '../catalog/index.ts';
+import { sourceUrl } from '../catalog/parse.ts';
+import { addCommand, clip, formatDate, href, installCommand, issueUrl, pagePath, related, SITE } from '../lib/format.ts';
+import { renderMarkdown } from '../lib/markdown.ts';
+import { TYPE_LABEL, type Artifact } from '../lib/types.ts';
+import Command from './Command.tsx';
+import FreshTag from './FreshTag.tsx';
+import SetButton from './SetButton.tsx';
+import { RunsBadge, TypeTag } from './Tags.tsx';
+
+interface Props { item: Artifact }
+const { item } = Astro.props;
+const { artifacts, commit, marketplace } = getCatalog();
+const component = item.type !== 'plugin';
+const label = TYPE_LABEL[item.type];
+const parts = component ? [] : artifacts.filter((a) => a.plugin === item.plugin && a.type !== 'plugin');
+const similar = related(item, artifacts);
+const e = item.evaluation;
+const facts = [
+  ['Version', item.version], ['Author', item.author], ['Tools', item.type === 'agent' ? item.tools.join(', ') || 'All tools' : null],
+  ['Model', item.type === 'agent' ? (item.model ?? 'Same as the session') : null], ['Changed', formatDate(item.updatedAt)],
+].filter((f): f is [string, string] => Boolean(f[1]));
+const report = issueUrl(`Problem with ${item.plugin}: ${item.name}`,
+  `Artifact: ${item.name} (${label})\nPlugin: ${item.plugin} ${item.version ?? ''}\nPage: ${SITE}${pagePath(item.id)}\nCommit: ${commit}\n\nWhat happened:\n`, 'problem');
+---
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={href('/')}>Catalog</a><span aria-hidden="true">/</span>
+    {component && <a href={href(pagePath(item.plugin))}>{item.plugin}</a><span aria-hidden="true">/</span>}
+    <span aria-current="page">{item.name}</span>
+  </nav>
+  <article class="detail">
+    <header class="intro">
+      <div class="tags"><TypeTag type={item.type} />{item.runs.length > 0 && <RunsBadge />}<FreshTag client:load addedAt={item.addedAt} updatedAt={item.updatedAt} />{item.category && <span class="quiet">{item.category}</span>}</div>
+      <h1>{item.name}</h1>
+      <p>{item.description}</p>
+      {item.invocable && <Command client:load text={`/${item.plugin}:${item.name}`} label={item.type === 'skill' ? 'Run it yourself, or let Claude choose it when it fits' : 'Run it in Claude Code'} />}
+    </header>
+    <section class="panel install">
+      <h2>Install {component && item.plugin}</h2>
+      {component && <p>This {label.replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase())} comes with the whole <a href={href(pagePath(item.plugin))}>{item.plugin}</a> plugin.</p>}
+      <Command client:load text={addCommand} label="Once per computer, in Claude Code" />
+      <Command client:load text={installCommand(item.plugin, marketplace.name)} label="Then install the plugin" />
+      <SetButton client:load plugin={item.plugin} />
+    </section>
+    <div class="sections">
+      {item.runs.length > 0 && (
+        <section class="runs-list"><h2>What {component ? 'this plugin' : 'it'} runs on your computer</h2><p>These start with your user permissions. Read them before you install.</p>
+          {item.runs.map((r) => <Command client:load text={r.command} label={r.label} />)}
+        </section>
+      )}
+      {item.externalUrl && <section><h2>Hosted in another repository</h2><p>Its skills and agents are not listed here. <a href={item.externalUrl}>See the plugin’s repository</a> for its contents.</p></section>}
+      {parts.length > 0 && (
+        <section><h2>What's inside</h2><ul class="rows">
+          {parts.map((p) => <li><a href={href(pagePath(p.id))}>{p.name}</a><span class="quiet">{TYPE_LABEL[p.type]}. {clip(p.description, 110)}</span></li>)}
+        </ul></section>
+      )}
+      {item.body && item.bodyPath && <section><h2>{component ? 'Instructions' : 'About'}</h2><div class="prose" set:html={renderMarkdown(item.body, item.bodyPath, commit)} /></section>}
+      {similar.length > 0 && (
+        <section><h2>Related</h2><ul class="rows">
+          {similar.map(({ item: other, reason }) => <li><a href={href(pagePath(other.id))}>{other.name}</a><span class="quiet">{reason}. {TYPE_LABEL[other.type]}{other.type !== 'plugin' && ` in ${other.plugin}`}</span></li>)}
+        </ul></section>
+      )}
+    </div>
+    <div class="meta">
+      <section class="panel"><h2>Quality</h2>
+        {e && (
+          <div>
+            <div class="meter with"><span>With plugin</span><i style={`width:${e.scoreWith * 100}%`}></i><b>{e.scoreWith.toFixed(2)}</b></div>
+            {e.scoreWithout !== undefined && <div class="meter"><span>Without</span><i style={`width:${e.scoreWithout * 100}%`}></i><b>{e.scoreWithout.toFixed(2)}</b></div>}
+          </div>
+          <p class="quiet">{e.cases} test {e.cases === 1 ? 'case' : 'cases'}, {formatDate(e.date)}{e.version !== item.version && `. For version ${e.version}`}</p>
+        )}
+        {!component && !e && <p class="quiet">No evaluation published</p>}
+        <dl class="facts">
+          <dt>Licence</dt><dd>{item.license ?? 'Not stated'}</dd>
+          <dt>Origin</dt><dd>{item.origin ? <a href={item.origin}>Adapted from another project</a> : 'Not stated'}</dd>
+        </dl>
+      </section>
+      <section class="panel"><h2>Details</h2>
+        <dl class="facts">{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+        <div class="links"><a href={sourceUrl(item, commit)}>View source</a><a href={report}>Report a problem</a></div>
+      </section>
+    </div>
+  </article>
+</div>

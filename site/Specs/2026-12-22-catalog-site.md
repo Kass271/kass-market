@@ -9,7 +9,7 @@ revision: 2
 author: specreator
 design: ["SRC-1 text: user request 'GitHub Pages UI Catalog Specification', 2026-12-22", "SRC-2 text: scope proposal accepted by the user, 2026-12-22", "SRC-3 docs: Claude Code plugin documentation", "SRC-4 docs: GitHub Pages documentation", "SRC-5 repository: Kass271/kass-market", "SRC-6 text: user request to include all proposed features and prepare for UI design, 2026-12-23", "SRC-7 text: design requirements from the user, 2026-12-23", "Design: site/design/ (interactive prototype)"]
 related: []
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Catalog site
@@ -551,6 +551,8 @@ None.
 | D-6 | Is version 2 included? | Yes: plugin set, related items, what's new, quality signals, feedback links, `catalog.json` | US-5 to US-9; still excluded: AI search, ratings, comments, accounts, install counts | user | 2026-12-23 |
 | D-7 | Does the site need release or rollback scripts? | No. Plugins have one (`scripts/plugin-release.mjs`); the site is published from `main` | Reverting a commit on `main` restores the earlier site through FR-031 | assistant, on user request to assess | 2026-12-23 |
 | D-8 | Which design? | One design, the prototype in `site/design/`; dark by default instead of following the system setting | FR-053 replaces the earlier system-setting rule in NFR-007 | user (SRC-7) | 2026-12-23 |
+| D-9 | How is the interface built? | Astro with React for the interactive parts (search, filters, copy, plugin set, theme) and MiniSearch. Extends D-3 | About 69 KB more to download, within NFR-002; pages stay readable without JavaScript | user | 2026-12-23 |
+| D-10 | Does the site launch with content? | Yes, with one small plugin | `vitest-kit`, chosen by the assistant because it is the user's own work and not tied to another project | user / assistant | 2026-12-23 |
 
 ## 17. Open questions
 
@@ -575,7 +577,16 @@ Q-1 became D-4 and Q-2 became D-5 when revision 1 was approved.
 
 ## 19. Deviations — as implemented
 
-Filled after implementation.
+| Topic | As built | Why |
+|---|---|---|
+| Local plugins (§3) | Must be in `./plugins/<name>`; the build refuses other folders | Nothing outside `plugins/` can be published by mistake |
+| Component kinds (§9.2) | Output styles, themes, workflows and components in subfolders of `agents/` or `commands/` stop the build | The catalog has no page type for them yet, and leaving them out silently is not allowed |
+| Build date (FR-033, IF-6 `builtAt`) | The date of the built commit | Two builds of one commit must be identical (NFR-008) |
+| Related by topic (FR-041) | Only artifacts of the same type | Follows the approved prototype |
+| GitHub link (§11a) | In the footer, not the header | Follows the approved prototype; keeps the header on a phone to two rows |
+| Merge commits (FR-043) | A merge counts as one change, on the day it reached `main` | Visitors see published changes, not drafts |
+
+Not verified yet: AC-20 on GitHub itself, V-1 to V-4 and V-9 to V-13, which need the published site.
 
 ## 20. Revision log
 
@@ -585,6 +596,7 @@ Filled after implementation.
 | 1 | 2026-12-23 | approved | Approved by the user in chat; defaults of Q-1 and Q-2 accepted (D-4, D-5) |
 | 2 | 2026-12-23 | in-review | Revision 1 was approved. Added the version 2 features (US-5 to US-9, FR-035 to FR-052), the UI design brief (§11a), the design prototype with theme choice (FR-053) and D-6 to D-8; detail page addresses now start with `/plugins/` |
 | 2 | 2026-12-23 | approved | Approved by the user in chat, together with the design; Q-3 stays open and Q-4 uses its default |
+| 2 | 2026-12-24 | approved | Recorded D-9, D-10 (user decisions) and the differences as built (§19); no requirement changed |
 
 ## 21. Traceability matrix
 

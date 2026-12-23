@@ -1,0 +1,28 @@
+---
+import { getCatalog } from '../catalog/index.ts';
+import { GITHUB } from '../config.ts';
+import Base from '../layouts/Base.astro';
+import { href, newsByDay, pagePath } from '../lib/format.ts';
+import { TYPE_LABEL } from '../lib/types.ts';
+
+const { artifacts, changes } = getCatalog();
+const days = newsByDay(changes);
+const exists = new Set(artifacts.map((a) => a.id));
+const LABEL = { added: 'Added', updated: 'Updated', removed: 'Removed' };
+---
+<Base title="What's new">
+  <div class="wrap page">
+    <header><h1>What's new</h1></header>
+    {!days.length && <div class="message"><h2>No changes yet</h2></div>}
+    {days.map(([day, entries]) => (
+      <section><h2>{day}</h2><ul class="rows">
+        {entries.map((c) => (
+          <li>
+            <span><strong>{LABEL[c.kind]}</strong>{' '}{exists.has(c.id) ? <a href={href(pagePath(c.id))}>{c.name}</a> : c.name}{c.kind === 'updated' && c.from && c.to && c.from !== c.to && ` ${c.from} → ${c.to}`}</span>
+            <span class="quiet">{TYPE_LABEL[c.type]}{c.type !== 'plugin' && ` in ${c.plugin}`} · {c.commit ? <a href={`${GITHUB}/commit/${c.commit}`}>View commit</a> : 'Not committed yet'}</span>
+          </li>
+        ))}
+      </ul></section>
+    ))}
+  </div>
+</Base>

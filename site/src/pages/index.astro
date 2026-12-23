@@ -1,0 +1,12 @@
+---
+import synonyms from '../../search/synonyms.json';
+import { getCatalog } from '../catalog/index.ts';
+import Catalog from '../components/Catalog.tsx';
+import Base from '../layouts/Base.astro';
+import type { CardItem } from '../lib/types.ts';
+
+const { artifacts, marketplace } = getCatalog();
+const items: CardItem[] = artifacts.map(({ id, type, name, plugin, description, category, tags, addedAt, updatedAt, runs, externalUrl }) =>
+  ({ id, type, name, plugin, description, category, tags, addedAt, updatedAt, runs: runs.length > 0, external: externalUrl !== null }));
+---
+<Base tall><Catalog client:load items={items} market={marketplace.name} synonyms={synonyms} /></Base>
