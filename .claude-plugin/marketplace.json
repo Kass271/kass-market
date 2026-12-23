@@ -1,0 +1,13 @@
+{
+  "name": "kass-market",
+  "description": "Skills, agents and other plugins for Claude Code",
+  "owner": { "name": "Kass271" },
+  "plugins": [
+    {
+      "name": "vitest-kit",
+      "source": "./plugins/vitest-kit",
+      "category": "testing",
+      "tags": ["vitest", "typescript", "unit-tests", "mocking"]
+    }
+  ]
+}
