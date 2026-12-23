@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>kass-market catalog</title>
+<meta name="claude:search" content="Interactive prototype of a plugin catalog website for a Claude Code marketplace. A person searches plugins, skills and agents, filters cards, opens detail pages, copies install commands and builds a shareable plugin set. Dark theme with a red and cream market awning, and an optional light theme. All catalog entries are samples.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Before first paint, so a saved light theme never flashes dark.
+  try { if (localStorage.getItem('km-theme') === 'light') document.documentElement.dataset.scheme = 'light'; } catch {}
+</script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#catalog">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#catalog">kass-market</a>
+    <nav aria-label="Main">
+      <a href="#catalog">Catalog</a>
+      <a href="#whats-new">What's new</a>
+      <a href="#getting-started">Get started</a>
+      <a href="#plugin-set">My set <span class="count" id="set-count" hidden></span></a>
+    </nav>
+    <button class="btn" id="theme" type="button"></button>
+  </div>
+  <div class="awning" id="awning" aria-hidden="true"></div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="foot"><div class="wrap" id="foot"></div></footer>
+<aside class="proto" aria-label="Prototype controls"><div class="wrap">
+  <p class="quiet"><strong>Prototype only.</strong> All entries are samples. Preview a state that is hard to reach:</p>
+  <div class="actions" id="proto"></div>
+</div></aside>
+<div class="sr" role="status" id="live"></div>
+<script src="data.js"></script>
+<script src="search.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
