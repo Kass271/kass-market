@@ -5,26 +5,28 @@ created: 2026-12-22
 scope: site
 modules: [site]
 status: approved
-revision: 1
+revision: 2
 author: specreator
-design: ["SRC-1 text: user request 'GitHub Pages UI Catalog Specification', 2026-12-22", "SRC-2 text: scope proposal accepted by the user, 2026-12-22", "SRC-3 docs: Claude Code plugin documentation", "SRC-4 docs: GitHub Pages documentation", "SRC-5 repository: Kass271/kass-market"]
+design: ["SRC-1 text: user request 'GitHub Pages UI Catalog Specification', 2026-12-22", "SRC-2 text: scope proposal accepted by the user, 2026-12-22", "SRC-3 docs: Claude Code plugin documentation", "SRC-4 docs: GitHub Pages documentation", "SRC-5 repository: Kass271/kass-market", "SRC-6 text: user request to include all proposed features and prepare for UI design, 2026-12-23", "SRC-7 text: design requirements from the user, 2026-12-23", "Design: site/design/ (interactive prototype)"]
 related: []
 updated: 2026-12-23
 ---
 
 # Catalog site
 
-> Scope: site (new module in `kass-market`) · Design sources: request text (SRC-1) · accepted proposal (SRC-2). There are no visual designs.
+> Scope: site (new module in `kass-market`) · Design sources: request text (SRC-1) · accepted proposal (SRC-2) · extended scope (SRC-6). Visual design: the prototype in [`site/design/`](../design/README.md).
 
 ## 0. Sources
 
 | ID | Type | Reference | Version / date read |
 |---|---|---|---|
 | SRC-1 | request | "GitHub Pages UI Catalog Specification": keyword search over all plugins, skills, agents and other content, results as cards, more useful features within GitHub Pages limits | 2026-12-22 |
-| SRC-2 | user decision | Scope proposal: "Version 1" items 1–8, "Version 2", "Leave out for now", "Main risks". Accepted by the user | 2026-12-22 |
-| SRC-3 | documentation | Claude Code docs: [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference), [components](https://code.claude.com/docs/en/plugins/components), [security](https://code.claude.com/docs/en/plugins/security), [install](https://code.claude.com/docs/en/plugins/install) | 2026-12-22 |
+| SRC-2 | user decision | Scope proposal: "Version 1" items 1–8, "Version 2", "Leave out for now", "Main risks". Version 1 accepted 2026-12-22, version 2 added by SRC-6 | 2026-12-22 |
+| SRC-3 | documentation | Claude Code docs: [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference), [components](https://code.claude.com/docs/en/plugins/components), [security](https://code.claude.com/docs/en/plugins/security), [install](https://code.claude.com/docs/en/plugins/install), [organization settings](https://code.claude.com/docs/en/plugins/org), [plugin evals](https://code.claude.com/docs/en/plugin-evals), [skills](https://code.claude.com/docs/en/skills) | 2026-12-22 |
 | SRC-4 | documentation | GitHub docs: [Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [What is GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) | 2026-12-22 |
 | SRC-5 | repository | `Kass271/kass-market`, checked through the GitHub API | 2026-12-22 |
+| SRC-6 | request | "Include all the previously proposed features, along with these three additional ones … so that we can use it as the basis for the UI design." The three were not included in the message (Q-3) | 2026-12-23 |
+| SRC-7 | request | Design requirements: all key screens, a fully interactive prototype, dark-first with an optional light theme, one design version, ready to implement in code, simple | 2026-12-23 |
 
 ## 1. Context
 
@@ -38,8 +40,11 @@ A marketplace is a git repository with a catalog file and plugins. Users can bro
 | G-2 | A user gets from an artifact to an installed plugin without reading other documentation | SRC-2 items 6, 8 | SC-002 |
 | G-3 | A user can judge what a plugin does and runs before installing it | SRC-2 items 5, 7 | SC-003 |
 | G-4 | The site always matches the repository, with no manual catalog upkeep | SRC-2 "Main risks" | SC-004 |
+| G-5 | A team can adopt several plugins in one step | SRC-2 "Version 2", SRC-6 | SC-005 |
+| G-6 | The maintainer learns what users miss and what is broken | SRC-2 "Version 2", SRC-6 | SC-006 |
+| G-7 | Other tools can read the catalog | SRC-2 "Version 2", SRC-6 | SC-007 |
 
-- Non-goal (planned for version 2, SRC-2): plugin set builder, related items, what's new, quality signals, "Request a skill" and "Report a problem" links, a documented public `catalog.json`.
+- Non-goal for now: the three additional features mentioned in SRC-6, until they are described (Q-3).
 - Non-goal: AI chat, LLM search or search by meaning. They need a backend, an exposed key or a large download (SRC-2).
 - Non-goal: accounts, ratings, comments and install counts. They need shared storage (SRC-2).
 - Non-goal: artifacts outside this repository, including DevDigest's own `.claude/` files (D-1).
@@ -60,6 +65,9 @@ A marketplace is a git repository with a catalog file and plugins. Users can bro
 | Runs-code component | A hook, MCP server, LSP server, monitor, mod or `bin/` executable in a plugin |
 | Filler word | A query word with no search value, such as "I", "need", "a", "for" |
 | Type word | A query word naming an artifact type, singular or plural, such as "skill" or "agents" |
+| Plugin set | The plugins a user has collected to install together |
+| Origin | Where an artifact's content comes from: the address of the original when it was adapted from another project |
+| Evaluation summary | A small file the maintainer commits with a plugin, holding the outcome of its latest evaluation (IF-7) |
 
 ## 4. Current state — verified
 
@@ -68,6 +76,10 @@ A marketplace is a git repository with a catalog file and plugins. Users can bro
 - The access token supplied for this work gets HTTP 403 from the Pages API (SRC-5).
 - A project site is served under `/<repository>/`, so the expected address is `https://kass271.github.io/kass-market/` (SRC-4).
 - Limits: 1 GB per published site, a soft limit of 100 GB of traffic per month, 10 minutes per deployment (SRC-4).
+- Settings alone do not install a plugin: with `extraKnownMarketplaces` and `enabledPlugins` in a repository's `.claude/settings.json`, each contributor must still trust the folder and run `claude plugin install … --scope project` (SRC-3, organization settings).
+- `claude plugin eval` writes its results to `evals/results/`, which the documentation says to keep out of git (SRC-3, plugin evals). The site therefore needs a separate committed summary.
+- Plugin entries and skills accept a free-form `metadata` map that Claude Code does not act on, and a `license` field (SRC-3).
+- New GitHub issues can be prefilled through URL parameters; a label is applied only if the user has permission to add labels ([GitHub docs](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue)).
 
 ### Corrections to the brief
 
@@ -110,6 +122,41 @@ As the marketplace maintainer, I want the site generated and checked on every ch
 - **Independent test:** V-4.
 - **Scenarios:** AC-18 to AC-22
 
+### US-5 Collect plugins for a team (P2)
+As a team lead, I want to pick several plugins and get one configuration, so that my team works with the same set.
+- **Goal:** G-5 · **Source:** SRC-2 "Version 2", SRC-6
+- **Why P2:** it builds on finding and installing single plugins.
+- **Independent test:** V-9.
+- **Scenarios:** AC-25 to AC-27
+
+### US-6 Discover related and recent items (P3)
+As a returning user, I want to see related artifacts and recent changes, so that I find useful things I did not search for.
+- **Goal:** G-1 · **Source:** SRC-2 "Version 2", SRC-6
+- **Why P3:** search already covers the main need.
+- **Independent test:** V-10.
+- **Scenarios:** AC-28 to AC-30
+
+### US-7 Check quality before installing (P2)
+As a cautious user, I want to see evaluation results, licence and origin, so that I can judge quality and terms of use.
+- **Goal:** G-3 · **Source:** SRC-2 "Version 2", SRC-6
+- **Why P2:** it completes US-3.
+- **Independent test:** V-11.
+- **Scenarios:** AC-31
+
+### US-8 Tell the maintainer (P3)
+As a user, I want to request a missing skill or report a problem, so that the marketplace improves.
+- **Goal:** G-6 · **Source:** SRC-2 "Version 2", SRC-6
+- **Why P3:** users can also open an issue on GitHub themselves.
+- **Independent test:** V-12.
+- **Scenarios:** AC-32
+
+### US-9 Read the catalog from a tool (P3)
+As a tool author, I want a stable catalog file, so that my tool can list and search the marketplace.
+- **Goal:** G-7 · **Source:** SRC-2 "Version 2", SRC-6
+- **Why P3:** no consumer exists yet.
+- **Independent test:** V-13.
+- **Scenarios:** AC-33
+
 ## 6. Functional requirements
 
 | ID | Requirement (EARS) | Story | Source | Verified by |
@@ -148,6 +195,25 @@ As the marketplace maintainer, I want the site generated and checked on every ch
 | FR-032 | IF the build or a test fails THEN THE published site SHALL stay unchanged | US-4 | derived: FR-031 | AC-20 |
 | FR-033 | THE site SHALL show the commit and date it was built from on every page | US-4 | derived: G-4 | AC-21 |
 | FR-034 | THE automated checks SHALL run a list of sample queries with expected artifacts and fail below the threshold in §9.3 | US-1, US-4 | SRC-2 "Main risks" | AC-22 |
+| FR-035 | THE plugin card and every detail page SHALL let the user add the plugin to the plugin set or remove it; on a component page this applies to the parent plugin | US-5 | SRC-2 "Version 2" | AC-25 |
+| FR-036 | WHILE the plugin set is not empty THE site SHALL show the number of plugins in it on every page, with a link to the set page | US-5 | derived: FR-035 | AC-25 |
+| FR-037 | THE site SHALL keep the plugin set while the user moves between pages or reloads in the same browser tab | US-5 | derived: FR-035 | AC-25 |
+| FR-038 | THE set page SHALL list the chosen plugins with their "Runs code" badges and show one `settings.json` snippet that registers the marketplace and enables them (§9.5) | US-5 | SRC-2 "Version 2" | AC-26 |
+| FR-039 | THE set page SHALL show the install command with project scope for each chosen plugin and state that the settings alone do not install them | US-5 | SRC-3 | AC-26 |
+| FR-040 | THE set page SHALL offer a link that opens the same set for another person | US-5 | derived: FR-038 | AC-27 |
+| FR-041 | THE detail page SHALL show up to 6 related artifacts, each with its reason, in this order: artifacts it uses, artifacts that use it, artifacts of other plugins that share a tag or category | US-6 | SRC-2 "Version 2" | AC-28 |
+| FR-042 | IF an artifact has no related artifacts THEN THE detail page SHALL omit that section | US-6 | derived: FR-041 | AC-28 |
+| FR-043 | THE what's-new page SHALL list the latest 100 added, updated and removed artifacts from the repository history, newest first and grouped by day, with a link to the commit and, for plugins, the old and new version | US-6 | SRC-2 "Version 2" | AC-29 |
+| FR-044 | WHILE an artifact was added or updated within the last 30 days, by the visitor's date, THE card SHALL show the label "New" or "Updated" | US-6 | derived: FR-043 | AC-30 |
+| FR-045 | THE detail page SHALL show the date of the artifact's last change | US-6 | derived: FR-043 | AC-29 |
+| FR-046 | THE detail page SHALL show licence and origin, with "Not stated" where one is missing; a component without its own values uses those of its plugin | US-7 | SRC-2 "Version 2" | AC-31 |
+| FR-047 | THE plugin detail page SHALL show the evaluation summary: score with the plugin, score without it when available, number of cases, date and evaluated version, or "No evaluation published" | US-7 | SRC-2 "Version 2" | AC-31 |
+| FR-048 | IF the evaluated version differs from the current version THEN THE plugin detail page SHALL say which version the evaluation applies to | US-7 | derived: FR-047 | AC-31 |
+| FR-049 | THE start page SHALL offer "Request a skill", which opens a prefilled GitHub issue containing the current query; the no-results state SHALL offer it prominently | US-8 | SRC-2 "Version 2" | AC-32 |
+| FR-050 | THE detail page SHALL offer "Report a problem", which opens a prefilled GitHub issue containing the artifact, plugin, version, page address and built commit | US-8 | SRC-2 "Version 2" | AC-32 |
+| FR-051 | THE site SHALL publish the catalog as a JSON file with the content of IF-6 | US-9 | SRC-2 "Version 2" | AC-33 |
+| FR-052 | THE catalog file SHALL state its schema version, which SHALL increase when a field is removed, renamed or changes its meaning | US-9 | derived: FR-051 | AC-33 |
+| FR-053 | THE site SHALL use the dark theme until the user chooses the light one, and SHALL remember the choice in that browser | US-1 | SRC-7 | AC-34 |
 
 ## 7. Non-functional requirements
 
@@ -156,10 +222,10 @@ As the marketplace maintainer, I want the site generated and checked on every ch
 | NFR-001 | Performance | Search feels immediate | ≤ 100 ms from input to updated cards, 95th percentile, 200 artifacts | V-5 | derived: FR-004 · G-1 |
 | NFR-002 | Performance | The start page is light | ≤ 500 KB compressed in total, search data included, 100 artifacts | V-5 | SRC-4 · G-1 |
 | NFR-003 | Scale | The catalog can grow | 500 artifacts build and publish within the 10-minute limit | V-6 | SRC-4 · G-4 |
-| NFR-004 | Privacy | Visitors are not tracked by the site, and queries stay in the browser | 0 cookies, 0 analytics, 0 requests to other hosts | V-7 | SRC-4 · G-3 |
+| NFR-004 | Privacy | Visitors are not tracked by the site; queries and the plugin set stay in the browser until the user follows a link that contains them | 0 cookies, 0 analytics, 0 requests to other hosts | V-7 | SRC-4 · G-3 |
 | NFR-005 | Security | No secret is needed at run time or included in the site | 0 credentials in published files | V-7 | SRC-1 · G-3 |
 | NFR-006 | Accessibility | The site is usable by keyboard and screen reader | WCAG 2.2 AA; 0 violations in an automated check and all of AC-23 | V-8, AC-23 | SRC-2 item 8 · G-1 |
-| NFR-007 | Compatibility | Works on current browsers, phones and in dark mode | Latest 2 versions of Chrome, Edge, Firefox and Safari; 360 px width without horizontal page scrolling; follows the system colour scheme | V-8 | SRC-2 item 8 · G-1 |
+| NFR-007 | Compatibility | Works on current browsers, on phones and in both themes | Latest 2 versions of Chrome, Edge, Firefox and Safari; 360 px width without horizontal page scrolling; dark and light theme (FR-053) | V-8 | SRC-2 item 8 · G-1 |
 | NFR-008 | Reliability | The same commit gives the same catalog | Two builds of one commit produce identical catalog data | V-6 | derived: FR-001 · G-4 |
 | NFR-009 | Testability | Tests need no live service | All ACs pass with network access blocked | V-6 | derived: FR-030 · G-4 |
 
@@ -169,13 +235,16 @@ As the marketplace maintainer, I want the site generated and checked on every ch
 
 | Entity | Represents | Key attributes | Relations |
 |---|---|---|---|
+| Change | An added, updated or removed artifact in the history | artifact, kind, date, commit, old and new version (optional) | belongs to one artifact |
 | Marketplace | The repository catalog | name (text), description (text, optional) | has many plugins |
 | Plugin | An installable unit | name, description, category (optional), tags (list), version (optional), author (optional), licence (optional), local or external, runs-code kinds (list) | belongs to the marketplace; has many components |
 | Component | A skill, agent, command, hook or MCP server | type, name, description, main text (optional), type-specific details (FR-025, FR-027), source path | belongs to one plugin; inherits its category and tags |
 
 Hooks have no name or description of their own. A hook item is one event of one plugin: its name is the event, such as `PreToolUse`, and its description lists the matchers and commands. An MCP server is named by its key and described by its command or URL.
 
-Lifecycle: all data is regenerated on each build. A removed artifact disappears with the next publication. Nothing is stored about users.
+An artifact counts as updated when any file of it changes; a plugin also when its version or any of its components changes.
+
+Lifecycle: all data is regenerated on each build. A removed artifact disappears from the catalog with the next publication and appears as "Removed" on the what's-new page. Nothing is stored about users outside their browser.
 
 ## 9. Contracts & module interaction
 
@@ -186,10 +255,15 @@ Lifecycle: all data is regenerated on each build. A removed artifact disappears 
 | IF-1 | repository → build | `.claude-plugin/marketplace.json` | `name`, `description`, `plugins[]` with `name`, `source`, `description`, `category`, `tags`, `version` | Claude Code format (SRC-3) |
 | IF-2 | repository → build | `plugin.json`, `skills/*/SKILL.md`, `agents/*.md`, `commands/*.md`, `hooks/hooks.json`, `.mcp.json`, `README.md` of each local plugin | Standard plugin layout | Claude Code format (SRC-3) |
 | IF-3 | user → site | Start page URL parameters `q` (text), `type`, `plugin`, `category` (each repeatable) | Unknown parameters and values are ignored | site |
-| IF-4 | user → site | Detail page URL `/<plugin>/` and `/<plugin>/<type>/<name>/`, below the site's base path | Stable while the names do not change | site |
+| IF-4 | user → site | Detail page URL `/plugins/<plugin>/` and `/plugins/<plugin>/<type>/<name>/`, below the site's base path. The common prefix keeps plugin names from colliding with other pages | Stable while the names do not change | site |
 | IF-5 | maintainer → build | Synonym list and sample query list | word → synonyms; query → expected artifacts | site |
+| IF-6 | site → tools | `/catalog.json`: `schemaVersion` (number, 1), `commit`, `builtAt`, `marketplace` (`name`, `repository`), `artifacts[]` with `type`, `name`, `plugin`, `description`, `category` (nullable), `tags`, `version` (nullable), `license` (nullable), `origin` (nullable), `runsCode` (list), `url`, `sourceUrl`, `updatedAt` | Main text is not included | site |
+| IF-7 | repository → build | `evals/summary.json` in a local plugin: `version`, `date`, `cases` (number), `scoreWith` (0–1), `scoreWithout` (0–1, optional) | Taken by the maintainer from the result of `claude plugin eval` | site |
+| IF-8 | repository → build | `license`, and `metadata.origin` (web address), in the marketplace entry or a skill's frontmatter; `license` also in `plugin.json` | Optional | Claude Code format (SRC-3); `origin` is defined by the site |
+| IF-9 | user → site | Set page URL parameter `plugins` (names separated by commas) | Unknown names are reported (EC-9) | site |
+| IF-10 | site → GitHub | New-issue page of the repository with `title`, `body` and `labels` | Opened only when the user follows the link | GitHub |
 
-The catalog's internal format is not a public contract in version 1.
+IF-6 is the only public data contract. The search data's format is internal.
 
 ### 9.2 Errors
 
@@ -203,6 +277,7 @@ The catalog's internal format is not a public contract in version 1.
 | A local plugin declares components outside the standard layout (IF-2) | maintainer, build output | build fails, so that nothing is silently missing |
 | Search data cannot be loaded | user, message above the cards: "Search is unavailable. You can still browse the catalog." with a retry button | cards and detail pages keep working |
 | The browser refuses clipboard access | user, next to the button: "Press Ctrl/Cmd+C to copy", with the command selected | manual copy |
+| An evaluation summary (IF-7) is not valid, or the repository history is incomplete | maintainer, build output | build fails |
 | Unknown page address | user, "Page not found" page with a search link | – |
 
 ### 9.3 Limits & constants
@@ -212,6 +287,9 @@ The catalog's internal format is not a public contract in version 1.
 | Card description length | 200 characters |
 | Main text included in search | first 20,000 characters per artifact |
 | Query length | 200 characters; the rest is ignored |
+| Related artifacts | 6 |
+| What's-new entries | 100 |
+| "New" and "Updated" labels | 30 days |
 | Prefix match | search words of 3 or more characters |
 | One-character typo match | search words of 5 or more characters |
 | Sample queries | at least 20, and at least 1 per plugin |
@@ -219,7 +297,27 @@ The catalog's internal format is not a public contract in version 1.
 
 ### 9.4 Consumers & compatibility
 
-There are no other consumers. Claude Code reads IF-1 and IF-2 directly and does not depend on the site. The site must not require fields or files that `claude plugin validate` rejects.
+IF-6 may gain fields at any time, so consumers must ignore fields they do not know. Claude Code reads IF-1 and IF-2 directly and does not depend on the site. The site must not require fields or files that `claude plugin validate` rejects.
+
+### 9.5 Settings snippet
+
+For a set of `react-kit` and `db-kit`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "kass-market": {
+      "source": { "source": "github", "repo": "Kass271/kass-market" }
+    }
+  },
+  "enabledPlugins": {
+    "db-kit@kass-market": true,
+    "react-kit@kass-market": true
+  }
+}
+```
+
+The page says to merge it into the project's `.claude/settings.json`, because replacing that file would delete existing settings.
 
 ## 10. Workflow & communication
 
@@ -267,12 +365,82 @@ sequenceDiagram
 | Detail page | Component | Name, type, badge, description, commands, details, main text, source link, link to its plugin |
 | Detail page | External plugin | Marketplace entry data, "Hosted in another repository" and a source link |
 | Getting started | – | FR-021 |
+| Set page | Empty | "Your set is empty", with a link to the catalog |
+| Set page | Filled | Plugins, snippet, install commands, share link, "Clear set" |
+| Set page | Opened from a shared link | The shared set, with "Use this set" when the visitor already has a different one |
+| What's new | Filled / empty | Changes grouped by day / "No changes yet" |
 
-- **State ownership:** the URL holds the query and filters. Typing updates the current history entry; it does not add one per keystroke. Back from a detail page restores the search.
-- **Without JavaScript:** the cards, detail pages and commands stay readable; search, filters and copy buttons need JavaScript.
+- **State ownership:** the URL holds the query and filters. Typing updates the current history entry; it does not add one per keystroke. Back from a detail page restores the search. The browser tab holds the plugin set; a shared link does not replace the visitor's own set until they choose "Use this set".
+- **Without JavaScript:** the cards, detail pages and commands stay readable; search, filters, copy buttons and the plugin set need JavaScript.
 - **Accessibility:** `/` moves focus to the search field, except while typing in a field. Result count changes are announced. Type and badge are never shown by colour alone.
 - **Badge text:** "Runs code", explained as "This plugin includes hooks, servers or executables that can run on your computer."
-- **Deviations from the design:** n/a — there is no visual design.
+- **Deviations from the design:** the prototype uses `#name` addresses and does not put the query and filters in the URL; the site must use IF-3, IF-4 and IF-9. The "Prototype only" strip is not part of the design.
+
+## 11a. UI design brief
+
+This section was the input for the UI design in [`site/design/`](../design/README.md), which now defines colours, typography, spacing and arrangement. If the two disagree, this spec decides behaviour and the prototype decides appearance.
+
+### Screens
+
+| ID | Screen | Address | Main job | Content in order of priority |
+|---|---|---|---|---|
+| S-1 | Catalog (start page) | `/` | Find an artifact | Search field with example queries · filters · result count · cards · "Request a skill" |
+| S-2 | Plugin | `/plugins/<plugin>/` | Decide and install | Name, "Runs code" badge, description · install commands, "Add to set" · what it runs · components · quality (evaluation, licence, origin) · README · related · version, last change, source, "Report a problem" |
+| S-3 | Component | `/plugins/<plugin>/<type>/<name>/` | Understand and install | Name, type, badge, description · parent plugin, install commands, "Add to set" · invocation, or tools and model, or commands · main text · licence, origin · related · last change, source, "Report a problem" |
+| S-4 | Plugin set | `/set/` | Set up a team | Chosen plugins · settings snippet · install commands · share link |
+| S-5 | What's new | `/whats-new/` | See changes | Changes by day |
+| S-6 | Getting started | `/getting-started/` | Learn the steps | FR-021 |
+| S-7 | Page not found | any other | Recover | Message · search link |
+
+**On every page:** header with the site name, Catalog, What's new, Getting started, the plugin set with its count, and a GitHub link; footer with built commit and date, and a link to `catalog.json`.
+
+### Navigation
+
+```mermaid
+flowchart LR
+  S1[S-1 Catalog] --> S2[S-2 Plugin]
+  S1 --> S3[S-3 Component]
+  S2 <--> S3
+  S2 -->|related| S2
+  S5[S-5 What's new] --> S2
+  S5 --> S3
+  S1 -->|add to set| S4[S-4 Plugin set]
+  S2 -->|add to set| S4
+  S4 --> S2
+  S6[S-6 Getting started] --> S1
+```
+
+### Elements that need a design
+
+| Element | Variants and states |
+|---|---|
+| Search field | empty, typing, filled with clear action, loading, unavailable |
+| Filter | off, on, several on, no longer matching anything; "Clear filters" |
+| Card | six types; plugin (with install and set actions) and component (names its plugin); local, external; default, hover, focus; with excerpt; with "Runs code"; with "New" or "Updated" |
+| Command block | default, copied, copy refused; long commands on a phone |
+| Set action and header count | not in set, in set; 0, 1, many |
+| Quality block | evaluation present, for an older version, absent; licence and origin present, "Not stated" |
+| Rendered text | headings, lists, tables, code, links; long documents |
+| Messages | no results, empty catalog, search unavailable, unknown set entries |
+
+### Layouts
+
+Designs are needed for S-1 to S-4 at 360 px and 1280 px, in light and dark mode. S-5 to S-7 need one width each. On a phone, filters open on demand and the search field stays reachable; nothing except code blocks and tables scrolls sideways.
+
+### Sample content
+
+Use these for realistic lengths. They are examples, not planned content.
+
+| Type | Name | Description | Plugin | Category | Marks |
+|---|---|---|---|---|---|
+| Plugin | `react-kit` | Skills and a reviewer agent for building and testing React interfaces | – | frontend | Updated |
+| Skill | `react-testing` | Use when writing or reviewing React component and hook tests. Covers query priority, user events, async patterns, mocking and common mistakes | `react-kit` | frontend | – |
+| Agent | `ui-reviewer` | Read-only reviewer for React changes: accessibility, state handling and component structure | `react-kit` | frontend | New |
+| Plugin | `db-kit` | PostgreSQL schema design and safe migrations | – | backend | Runs code |
+| Hook | `PreToolUse` | Bash: checks database commands before they run | `db-kit` | backend | Runs code |
+| MCP server | `schema-browser` | `node ${CLAUDE_PLUGIN_ROOT}/server.js` | `db-kit` | backend | Runs code |
+
+Evaluation example: score 0.92 with the plugin, 0.55 without, 12 cases, 2026-12-20, version 1.2.0.
 
 ## 12. Edge cases
 
@@ -286,10 +454,13 @@ sequenceDiagram
 | EC-6 | Main text links to a relative file or contains a remote image | The link opens the file on GitHub at the published commit; the image becomes a link | derived: FR-028 | AC-17 |
 | EC-7 | Two plugins contain a component with the same name | Both are shown, told apart by their parent plugin | derived: FR-022 | AC-18 |
 | EC-8 | An artifact was renamed or removed and an old link is opened | The "Page not found" page is shown | derived: FR-022 | AC-24 |
+| EC-9 | A shared set names a plugin that no longer exists | The other plugins are shown, with a message naming the missing one | derived: FR-040 | AC-27 |
+| EC-10 | An evaluation summary is present but not valid | The build fails | derived: FR-047 | AC-31 |
+| EC-11 | The build has only part of the repository history | The build fails instead of showing wrong dates | derived: FR-043 | AC-29 |
 
 ## 13. Acceptance criteria & verification
 
-Levels: **unit** (logic alone) · **build** (the build run on a fixture marketplace) · **e2e** (a browser on the locally served site). The fixture marketplace contains plugin `react-kit` (category "frontend", skills `react-testing` and `react-forms`, agent `ui-reviewer`), plugin `db-kit` (category "backend", skill `postgres-design`, command `migrate`, one `PreToolUse` hook, one MCP server) and external plugin `remote-kit`.
+Levels: **unit** (logic alone) · **build** (the build run on a fixture marketplace) · **e2e** (a browser on the locally served site). The fixture marketplace contains plugin `react-kit` (category "frontend", skills `react-testing` and `react-forms`, agent `ui-reviewer`), plugin `db-kit` (category "backend", skill `postgres-design`, command `migrate`, one `PreToolUse` hook, one MCP server) and external plugin `remote-kit` (no category or tags). `ui-reviewer` declares the skill `react-testing`.
 
 ### 13.1 Acceptance criteria
 
@@ -308,7 +479,7 @@ Levels: **unit** (logic alone) · **build** (the build run on a fixture marketpl
 | AC-11 | Given any detail page or the getting-started page, When it opens, Then `/plugin marketplace add Kass271/kass-market` is shown | FR-019 | e2e |
 | AC-12 | Given a detail page, When the copy button is activated, Then the clipboard holds exactly the command and "Copied" is visible for at least 2 seconds; and with clipboard access refused, the command is selected and the §9.2 message is shown | FR-020 | e2e |
 | AC-13 | Given the getting-started page, When it opens, Then it has sections for adding, installing, updating, removing and auto-update | FR-021 | e2e |
-| AC-14 | Given the fixture, When `/react-kit/skill/react-testing/` opens, Then the full description, rendered main text and a source link containing the built commit are shown | FR-022, FR-023 | e2e |
+| AC-14 | Given the fixture, When `/plugins/react-kit/skill/react-testing/` opens, Then the full description, rendered main text and a source link containing the built commit are shown | FR-022, FR-023 | e2e |
 | AC-15 | Given the fixture, When the `react-kit`, `react-testing` and `ui-reviewer` pages open, Then they show the plugin's 3 components, version, author and licence; the invocation `/react-kit:react-testing`; and the agent's tools and model; and a skill marked not user-invocable shows no invocation | FR-024, FR-025 | e2e |
 | AC-16 | Given the fixture, When the start page opens, Then `db-kit` and its 4 components have the "Runs code" badge and `react-kit` has none; and the `db-kit` page lists "hooks" and "MCP server" with their commands | FR-026, FR-027 | e2e |
 | AC-17 | Given a skill whose text contains a script, an inline event handler, a `javascript:` link, a remote image and a relative link, When its page opens, Then no script runs, no request goes to another host, the image is a link and the relative link points to GitHub; and the query `<img src=x onerror=alert(1)>` is shown as text | FR-028, EC-5, EC-6 | e2e |
@@ -319,6 +490,16 @@ Levels: **unit** (logic alone) · **build** (the build run on a fixture marketpl
 | AC-22 | Given 20 sample queries of which 3 miss the first 5 results, When the checks run, Then they fail and list the 3 queries; with 2 misses they pass | FR-034 | unit |
 | AC-23 | Given the start page and only a keyboard, When the user presses `/`, types "react", moves to a card, opens it and activates copy, Then every step works with visible focus and the result count is announced | NFR-006 | e2e |
 | AC-24 | Given a marketplace with no plugins, Then the build passes and "No plugins published yet" is shown; Given the fixture, Then the `remote-kit` page says that it is hosted in another repository and that its components are not listed; and an unknown address shows "Page not found" | EC-1, EC-2, EC-8 | e2e |
+| AC-25 | Given an empty set, When the user adds `react-kit` from its card and `db-kit` from the `migrate` page, Then the header shows 2 on every page, also after a reload; and removing `db-kit` changes it to 1 | FR-035, FR-036, FR-037 | e2e |
+| AC-26 | Given a set of `react-kit` and `db-kit`, When the set page opens, Then the snippet is valid JSON equal to §9.5 with the fixture's marketplace name, `db-kit` has the "Runs code" badge, and `claude plugin install react-kit@fixture-market --scope project` and the note that settings do not install plugins are shown | FR-038, FR-039 | e2e |
+| AC-27 | Given `/set/?plugins=react-kit,gone-kit` and an own set of `db-kit`, When the page opens, Then `react-kit` is shown with a message naming `gone-kit`, and the own set stays `db-kit` until "Use this set" is chosen; and the share link of a set reopens the same set | FR-040, EC-9 | e2e |
+| AC-28 | Given the fixture, When the `ui-reviewer` page opens, Then `react-testing` is related with the reason "Uses"; the `react-testing` page shows `ui-reviewer` as "Used by"; and the `remote-kit` page has no related section | FR-041, FR-042 | e2e |
+| AC-29 | Given a history that adds `db-kit` 1.0.0, updates it to 1.1.0 and removes a skill on three days, When the site is built, Then the what's-new page lists "Removed", "Updated 1.0.0 → 1.1.0" and "Added" in that order with commit links, and the `db-kit` page shows its last change date; and with a truncated history the build fails | FR-043, FR-045, EC-11 | build |
+| AC-30 | Given an artifact added on 1 December, When cards are shown on 31 December and on 1 January, Then "New" is shown on the first date and not on the second | FR-044 | unit |
+| AC-31 | Given `react-kit` 1.3.0 with licence MIT, no origin and an evaluation of 1.2.0 (0.92 with, 0.55 without, 12 cases), When its page opens, Then all values, "For version 1.2.0" and origin "Not stated" are shown; `db-kit` shows "No evaluation published"; and a summary without `scoreWith` makes the build fail | FR-046, FR-047, FR-048, EC-10 | e2e |
+| AC-32 | Given the query "terraform" without results, Then "Request a skill" links to the repository's new-issue page with "terraform" in the text; Given the `migrate` page, Then "Report a problem" contains `migrate`, `db-kit`, its version, the page address and the commit | FR-049, FR-050 | e2e |
+| AC-33 | Given the fixture, When the site is built, Then `catalog.json` has `schemaVersion` 1 and 10 artifacts with every field of IF-6, and every `url` leads to an existing page | FR-051, FR-052 | build |
+| AC-34 | Given a first visit on a system set to light mode, When the site opens, Then it is dark; and after "Light theme" is chosen, it is light on every page and after a reload | FR-053 | e2e |
 
 ### 13.2 Other verification
 
@@ -331,7 +512,12 @@ Levels: **unit** (logic alone) · **build** (the build run on a fixture marketpl
 | V-5 | NFR-001, NFR-002 | Measurement | generated marketplaces with 200 and 100 artifacts, a current laptop, 50 queries | Both thresholds are met |
 | V-6 | NFR-003, NFR-008, NFR-009 | Measurement | 500 generated artifacts; two builds of one commit; tests with network access blocked | Under 10 minutes; identical catalog data; all tests pass |
 | V-7 | NFR-004, NFR-005 | Inspection | network and storage panels during search, copy and browsing; scan of the published files | No cookies, no other hosts, no credentials |
-| V-8 | NFR-006, NFR-007 | Measurement and inspection | automated accessibility check on all page types; the listed browsers; 360 px width; dark mode | 0 violations; no broken layout |
+| V-8 | NFR-006, NFR-007 | Measurement and inspection | automated accessibility check on all page types; the listed browsers; 360 px width; dark and light theme | 0 violations; no broken layout |
+| V-9 | US-5 independent test, SC-005 | Demonstration | a test project, two plugins | After merging the snippet and running the shown commands, both plugins load |
+| V-10 | US-6 independent test | Demonstration | published site | A person reaches a related artifact and a recent change from the pages alone |
+| V-11 | US-7 independent test | Demonstration | a plugin with an evaluation summary | A person states its licence, origin and score |
+| V-12 | US-8 independent test, SC-006 | Demonstration | a signed-in GitHub account | Both links open a filled-in issue form |
+| V-13 | US-9 independent test, SC-007 | Demonstration | a command-line JSON tool | All skills are listed using only `catalog.json` |
 
 ## 14. Success criteria
 
@@ -341,6 +527,9 @@ Levels: **unit** (logic alone) · **build** (the build run on a fixture marketpl
 | SC-002 | A new user installs a found plugin using only what the site shows | G-2 | V-2 |
 | SC-003 | A user can say what a plugin runs before installing it | G-3 | V-3 |
 | SC-004 | A merged change is visible on the site within 15 minutes, with no manual step | G-4 | V-4 |
+| SC-005 | A team member gets a shared plugin set working using only the set page | G-5 | V-9 |
+| SC-006 | A user reports a gap or problem without typing which artifact or version it is about | G-6 | V-12 |
+| SC-007 | A tool can list the whole catalog from one file | G-7 | V-13 |
 
 ## 15. Assumptions
 
@@ -348,7 +537,7 @@ None.
 
 ## 15a. Proposals
 
-None beyond the version 2 list in §2.
+None.
 
 ## 16. Decisions
 
@@ -359,10 +548,18 @@ None beyond the version 2 list in §2.
 | D-3 | Which stack? | Astro with MiniSearch | A constraint for the implementation plan; no requirement here depends on it | user | 2026-12-22 |
 | D-4 | Q-1: when does the repository become public? | Default accepted: the owner makes it public before the first publication | Everything except publishing can be built and tested before that | user | 2026-12-23 |
 | D-5 | Q-2: what is the marketplace `name`? | Default accepted: `kass-market` | Permanent; every install command uses it | user | 2026-12-23 |
+| D-6 | Is version 2 included? | Yes: plugin set, related items, what's new, quality signals, feedback links, `catalog.json` | US-5 to US-9; still excluded: AI search, ratings, comments, accounts, install counts | user | 2026-12-23 |
+| D-7 | Does the site need release or rollback scripts? | No. Plugins have one (`scripts/plugin-release.mjs`); the site is published from `main` | Reverting a commit on `main` restores the earlier site through FR-031 | assistant, on user request to assess | 2026-12-23 |
+| D-8 | Which design? | One design, the prototype in `site/design/`; dark by default instead of following the system setting | FR-053 replaces the earlier system-setting rule in NFR-007 | user (SRC-7) | 2026-12-23 |
 
 ## 17. Open questions
 
-None. Q-1 became D-4 and Q-2 became D-5 when the spec was approved.
+Q-1 became D-4 and Q-2 became D-5 when revision 1 was approved.
+
+| ID | Question | Blocking? | Default applied | Options + recommendation |
+|---|---|---|---|---|
+| Q-3 | What are the three additional features in SRC-6? | No for this revision, **yes for a final UI design** | Not included `[OPEN Q-3]` | Add them in revision 3 before the design is final, because they may change screens or navigation |
+| Q-4 | Who updates the evaluation summary (IF-7)? | No | The maintainer, by hand after an evaluation | (a) by hand, (b) automated in CI, which needs a model credential. Recommended: (a) |
 
 ## 18. Risks
 
@@ -373,6 +570,8 @@ None. Q-1 became D-4 and Q-2 became D-5 when the spec was approved.
 | Pages cannot be enabled with the supplied token (HTTP 403) | Certain / low | The owner enables Pages once in the repository settings, or grants the token Pages access |
 | Republished third-party skills have unclear licences | Medium / high | Check the licence before adding content; the site shows the licence when set (FR-024) |
 | The plugin format gains new component types | Medium / low | The build fails on a non-standard layout (§9.2); extend IF-2 when needed |
+| Evaluation summaries go out of date | High / low | The page names the evaluated version (FR-048) |
+| The larger scope delays the first launch | Medium / medium | Build the P1 stories first; each later story can ship on its own |
 
 ## 19. Deviations — as implemented
 
@@ -384,6 +583,8 @@ Filled after implementation.
 |---|---|---|---|
 | 1 | 2026-12-22 | in-review | First version |
 | 1 | 2026-12-23 | approved | Approved by the user in chat; defaults of Q-1 and Q-2 accepted (D-4, D-5) |
+| 2 | 2026-12-23 | in-review | Revision 1 was approved. Added the version 2 features (US-5 to US-9, FR-035 to FR-052), the UI design brief (§11a), the design prototype with theme choice (FR-053) and D-6 to D-8; detail page addresses now start with `/plugins/` |
+| 2 | 2026-12-23 | approved | Approved by the user in chat, together with the design; Q-3 stays open and Q-4 uses its default |
 
 ## 21. Traceability matrix
 
@@ -423,6 +624,25 @@ Filled after implementation.
 | FR-032 | derived: FR-031 | G-4 | US-4 | AC-20 | test (build) |
 | FR-033 | derived: G-4 | G-4 | US-4 | AC-21 | test (e2e) |
 | FR-034 | SRC-2 "Main risks" | G-1, G-4 | US-1, US-4 | AC-22 | test (unit) |
+| FR-035 | SRC-2 "Version 2" | G-5 | US-5 | AC-25 | test (e2e) |
+| FR-036 | derived: FR-035 | G-5 | US-5 | AC-25 | test (e2e) |
+| FR-037 | derived: FR-035 | G-5 | US-5 | AC-25 | test (e2e) |
+| FR-038 | SRC-2 "Version 2" | G-5 | US-5 | AC-26 | test (e2e) |
+| FR-039 | SRC-3 | G-5 | US-5 | AC-26 | test (e2e) |
+| FR-040 | derived: FR-038 | G-5 | US-5 | AC-27 | test (e2e) |
+| FR-041 | SRC-2 "Version 2" | G-1 | US-6 | AC-28 | test (e2e) |
+| FR-042 | derived: FR-041 | G-1 | US-6 | AC-28 | test (e2e) |
+| FR-043 | SRC-2 "Version 2" | G-1 | US-6 | AC-29 | test (build) |
+| FR-044 | derived: FR-043 | G-1 | US-6 | AC-30 | test (unit) |
+| FR-045 | derived: FR-043 | G-1 | US-6 | AC-29 | test (build) |
+| FR-046 | SRC-2 "Version 2" | G-3 | US-7 | AC-31 | test (e2e) |
+| FR-047 | SRC-2 "Version 2" | G-3 | US-7 | AC-31 | test (e2e) |
+| FR-048 | derived: FR-047 | G-3 | US-7 | AC-31 | test (e2e) |
+| FR-049 | SRC-2 "Version 2" | G-6 | US-8 | AC-32 | test (e2e) |
+| FR-050 | SRC-2 "Version 2" | G-6 | US-8 | AC-32 | test (e2e) |
+| FR-051 | SRC-2 "Version 2" | G-7 | US-9 | AC-33 | test (build) |
+| FR-052 | derived: FR-051 | G-7 | US-9 | AC-33 | test (build) |
+| FR-053 | SRC-7 | G-1 | US-1 | AC-34 | test (e2e) |
 | NFR-001 | derived: FR-004 | G-1 | US-1 | V-5 | measurement |
 | NFR-002 | SRC-4 | G-1 | US-1 | V-5 | measurement |
 | NFR-003 | SRC-4 | G-4 | US-4 | V-6 | measurement |
@@ -440,3 +660,6 @@ Filled after implementation.
 | EC-6 | derived: FR-028 | G-3 | US-3 | AC-17 | test (e2e) |
 | EC-7 | derived: FR-022 | G-3 | US-3 | AC-18 | test (build) |
 | EC-8 | derived: FR-022 | G-3 | US-3 | AC-24 | test (e2e) |
+| EC-9 | derived: FR-040 | G-5 | US-5 | AC-27 | test (e2e) |
+| EC-10 | derived: FR-047 | G-3 | US-7 | AC-31 | test (e2e) |
+| EC-11 | derived: FR-043 | G-1 | US-6 | AC-29 | test (build) |
