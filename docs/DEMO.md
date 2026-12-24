@@ -1,5 +1,9 @@
 # Demo script
 
+**[Watch the recorded demo](media/kass-market-demo.mp4)** (6 minutes, captions, no sound). The commands and
+their output are real; the terminal picture is drawn from the recorded output, waiting time is cut and folder
+paths are shortened. The steps below repeat it by hand.
+
 About 8 minutes. Times are a guide. Everything runs against the public repository.
 
 **Before recording**

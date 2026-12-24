@@ -11,7 +11,7 @@ Each phase starts only after the owner approves it, and ends with evidence for i
 | 4. Baseline | Evaluation and cost of 1.0.0 | Approval of the cost | done |
 | 5. Release 1.1.0 | New behaviour, optimization, update observed | Approval of the behaviour, cost, merge and release | done |
 | 6. Rollback | `stable` back on a working 1.0.0 | Approval to move the channel | done |
-| 7. Hand-over | Video and acceptance check | Recording the video | script ready; video not recorded |
+| 7. Hand-over | Video and acceptance check | Recording the video | done |
 
 Pull requests: #1 (phase 1) and one for 1.1.0 (phase 5) here, and one in DevDigest (phase 3).
 
