@@ -95,6 +95,8 @@ It asks its questions and recommends an execution mode: one implementer, or seve
 /sdd-engineering:run 2026-03-04-order-export
 ```
 
+It ends with a run record: the plugin version, the agents, their tokens and the fix rounds. `run` coordinates on Sonnet, whatever model your session uses. Start it in a new session: everything it needs is in the files.
+
 **4. Look back**
 
 ```

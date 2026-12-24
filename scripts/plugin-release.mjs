@@ -125,6 +125,14 @@ function writeVersion(plugin, version) {
     fail(`Could not change version ${old} in ${relative(root, plugin.manifestPath)}.`);
   }
   writeFileSync(plugin.manifestPath, after);
+  // Skills and agents may name the version they belong to, for example in a report.
+  for (const file of git('ls-files', '--', `${plugin.path}/skills`, `${plugin.path}/agents`).split('\n').filter((f) => f.endsWith('.md'))) {
+    const path = join(root, file);
+    if (!existsSync(path)) continue;
+    const text = readFileSync(path, 'utf8');
+    const changed = text.replaceAll(`${plugin.name} ${old}`, `${plugin.name} ${version}`);
+    if (changed !== text) writeFileSync(path, changed);
+  }
 }
 
 /** Apply `change`, commit and tag. Any failure restores the starting state. */
