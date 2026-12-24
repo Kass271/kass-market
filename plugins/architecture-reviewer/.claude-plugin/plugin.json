@@ -1,0 +1,15 @@
+{
+  "name": "architecture-reviewer",
+  "version": "1.0.0",
+  "description": "Reviews a change for layering, dependency direction and code placement, and reports only findings with evidence.",
+  "author": {
+    "name": "Kass271"
+  },
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "engineering-paved-path",
+      "version": "^1.0.0"
+    }
+  ]
+}

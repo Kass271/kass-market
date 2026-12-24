@@ -1,0 +1,12 @@
+---
+import { getCatalog } from '../../../../catalog/index.ts';
+import Detail from '../../../../components/Detail.astro';
+import Base from '../../../../layouts/Base.astro';
+import { t } from '../../../../i18n/index.ts';
+import { clip } from '../../../../lib/format.ts';
+
+export const getStaticPaths = () =>
+  getCatalog().artifacts.filter((a) => a.type !== 'plugin').map((item) => ({ params: { plugin: item.plugin, type: item.type, name: item.name }, props: { item } }));
+const { item } = Astro.props;
+---
+<Base title={t('detail.pageTitle', { name: item.name, plugin: item.plugin })} description={clip(item.description)}><Detail item={item} /></Base>

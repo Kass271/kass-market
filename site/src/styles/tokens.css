@@ -1,0 +1,47 @@
+/* Design tokens. Dark is the default; light applies with data-scheme="light" on <html>. */
+@font-face { font-family: "Schibsted Grotesk"; src: url(fonts/schibsted-grotesk.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --ground: #1a1416;
+  --surface: #261d20;
+  --raised: #33282c;
+  --line: #4b3c41;
+  --control-line: #8d777e;
+  --ink: #f8f1ee;
+  --muted: #c6b4b5;
+  --accent: #ff7657;
+  --on-accent: #2a0d06;
+  --caution: #f3cf86;
+  --mark: #6d3024;
+  --awning-a: #e9573a;
+  --awning-b: #f8f1ee;
+
+  --sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --radius: 10px;
+  --target: 44px;
+  --page: 1240px;
+}
+:root[data-scheme="light"] {
+  color-scheme: light;
+  --ground: #ffffff;
+  --surface: #f7f2f3;
+  --raised: #ece3e5;
+  --line: #d9cbce;
+  --control-line: #877178;
+  --ink: #231a1d;
+  --muted: #65545a;
+  --accent: #b8321a;
+  --on-accent: #ffffff;
+  --caution: #7a5200;
+  --mark: #ffd9ce;
+  --awning-b: #ffe9e2;
+}

@@ -1,0 +1,9 @@
+{
+  "name": "engineering-paved-path",
+  "version": "1.0.0",
+  "description": "Shared engineering practices for any repository: backend layering, frontend structure, unit tests, and a record of lessons learned.",
+  "author": {
+    "name": "Kass271"
+  },
+  "license": "MIT"
+}

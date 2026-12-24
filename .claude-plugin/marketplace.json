@@ -1,0 +1,52 @@
+{
+  "name": "kass-market",
+  "description": "Skills, agents and other plugins for Claude Code",
+  "owner": {
+    "name": "Kass271"
+  },
+  "plugins": [
+    {
+      "name": "engineering-paved-path",
+      "source": "./plugins/engineering-paved-path",
+      "category": "engineering",
+      "tags": [
+        "architecture",
+        "testing",
+        "vitest",
+        "react",
+        "best-practices"
+      ]
+    },
+    {
+      "name": "research-tools",
+      "source": "./plugins/research-tools",
+      "category": "research",
+      "tags": [
+        "research",
+        "documentation",
+        "read-only"
+      ]
+    },
+    {
+      "name": "architecture-reviewer",
+      "source": "./plugins/architecture-reviewer",
+      "category": "review",
+      "tags": [
+        "architecture",
+        "code-review",
+        "read-only"
+      ]
+    },
+    {
+      "name": "sdd-engineering",
+      "source": "./plugins/sdd-engineering",
+      "category": "workflow",
+      "tags": [
+        "spec-driven-development",
+        "planning",
+        "specification",
+        "agents"
+      ]
+    }
+  ]
+}

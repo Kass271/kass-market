@@ -1,0 +1,99 @@
+---
+import { getCatalog } from '../catalog/index.ts';
+import { sourceUrl } from '../catalog/parse.ts';
+import { rich, t } from '../i18n/index.ts';
+import { addCommand, clip, formatDate, href, installCommand, issueUrl, pagePath, related, SITE, typeText } from '../lib/format.ts';
+import { renderMarkdown } from '../lib/markdown.ts';
+import type { Artifact } from '../lib/types.ts';
+import Command from './Command.tsx';
+import FreshTag from './FreshTag.tsx';
+import SetButton from './SetButton.tsx';
+import { RunsBadge, TypeTag } from './Tags.tsx';
+
+interface Props { item: Artifact }
+const { item } = Astro.props;
+const { artifacts, commit, marketplace } = getCatalog();
+const component = item.type !== 'plugin';
+const parts = component ? [] : artifacts.filter((a) => a.plugin === item.plugin && a.type !== 'plugin');
+const linked = item.dependencies.map((d) => ({ ...d, plugin: d.marketplace ? undefined : artifacts.find((a) => a.id === d.name) }));
+const neededBy = component ? [] : artifacts.filter((a) => a.dependencies.some((d) => !d.marketplace && d.name === item.name));
+const similar = related(item, artifacts);
+const e = item.evaluation;
+const facts = [
+  [t('detail.version'), item.version], [t('detail.author'), item.author], [t('detail.tools'), item.type === 'agent' ? item.tools.join(', ') || t('detail.allTools') : null],
+  [t('detail.model'), item.type === 'agent' ? (item.model ?? t('detail.sessionModel')) : null], [t('detail.changed'), formatDate(item.updatedAt)],
+].filter((f): f is [string, string] => Boolean(f[1]));
+const report = issueUrl(t('issue.problemTitle', { plugin: item.plugin, name: item.name }),
+  t('issue.problemBody', { name: item.name, type: t(`type.${item.type}`), plugin: item.plugin, version: item.version ?? '', page: `${SITE}${pagePath(item.id)}`, commit }), 'problem');
+---
+<div class="wrap">
+  <nav class="crumbs" aria-label={t('detail.breadcrumb')}>
+    <a href={href('/')}>{t('site.catalog')}</a><span aria-hidden="true">/</span>
+    {component && <a href={href(pagePath(item.plugin))}>{item.plugin}</a><span aria-hidden="true">/</span>}
+    <span aria-current="page">{item.name}</span>
+  </nav>
+  <article class="detail">
+    <header class="intro">
+      <div class="tags"><TypeTag type={item.type} />{item.runs.length > 0 && <RunsBadge />}<FreshTag client:load addedAt={item.addedAt} updatedAt={item.updatedAt} />{item.category && <span class="quiet">{item.category}</span>}</div>
+      <h1>{item.name}</h1>
+      <p>{item.description}</p>
+      {item.invocable && <Command client:load text={`/${item.plugin}:${item.name}`} label={item.type === 'skill' ? t('detail.runSkill') : t('detail.runCommand')} />}
+    </header>
+    <section class="panel install">
+      <h2>{component ? t('detail.installPlugin', { plugin: item.plugin }) : t('detail.install')}</h2>
+      {component && <p>{rich('detail.wholePlugin', { type: t(`typeInSentence.${item.type}`), plugin: <a href={href(pagePath(item.plugin))}>{item.plugin}</a> })}</p>}
+      <Command client:load text={addCommand} label={t('detail.installOnce')} />
+      <Command client:load text={installCommand(item.plugin, marketplace.name)} label={t('detail.installThen')} />
+      <SetButton client:load plugin={item.plugin} />
+    </section>
+    <div class="sections">
+      {item.runs.length > 0 && (
+        <section class="runs-list"><h2>{component ? t('detail.runsTitlePlugin') : t('detail.runsTitle')}</h2><p>{t('detail.runsText')}</p>
+          {item.runs.map((r) => <Command client:load text={r.command} label={r.label} />)}
+        </section>
+      )}
+      {item.externalUrl && <section><h2>{t('artifact.external')}</h2><p>{rich('detail.externalText', { link: <a href={item.externalUrl}>{t('detail.externalLink')}</a> })}</p></section>}
+      {parts.length > 0 && (
+        <section><h2>{t('detail.inside')}</h2><ul class="rows">
+          {parts.map((p) => <li><a href={href(pagePath(p.id))}>{p.name}</a><span class="quiet">{t(`type.${p.type}`)}. {clip(p.description, 110)}</span></li>)}
+        </ul></section>
+      )}
+      {linked.length > 0 && (
+        <section><h2>{t('detail.dependsOn')}</h2><p>{t('detail.dependsOnText', { count: linked.length })}</p><ul class="rows">
+          {linked.map((d) => <li>{d.plugin ? <a href={href(pagePath(d.plugin.id))}>{d.name}</a> : <b>{d.name}</b>}<span class="quiet">{[d.version && t('detail.dependencyVersion', { version: d.version }), d.marketplace && t('detail.dependencyMarketplace', { marketplace: d.marketplace }), d.plugin?.runs.length && t('artifact.runsCode'), d.plugin && clip(d.plugin.description, 110)].filter(Boolean).join('. ')}</span></li>)}
+        </ul></section>
+      )}
+      {neededBy.length > 0 && (
+        <section><h2>{t('detail.neededBy')}</h2><ul class="rows">
+          {neededBy.map((p) => <li><a href={href(pagePath(p.id))}>{p.name}</a><span class="quiet">{clip(p.description, 110)}</span></li>)}
+        </ul></section>
+      )}
+      {item.body && item.bodyPath && <section><h2>{component ? t('detail.instructions') : t('detail.about')}</h2><div class="prose" set:html={renderMarkdown(item.body, item.bodyPath, commit)} /></section>}
+      {similar.length > 0 && (
+        <section><h2>{t('detail.related')}</h2><ul class="rows">
+          {similar.map(({ item: other, reason }) => <li><a href={href(pagePath(other.id))}>{other.name}</a><span class="quiet">{reason}. {typeText(other)}</span></li>)}
+        </ul></section>
+      )}
+    </div>
+    <div class="meta">
+      <section class="panel"><h2>{t('detail.quality')}</h2>
+        {e && (
+          <div>
+            <div class="meter with"><span>{t('detail.withPlugin')}</span><i style={`width:${e.scoreWith * 100}%`}></i><b>{e.scoreWith.toFixed(2)}</b></div>
+            {e.scoreWithout !== undefined && <div class="meter"><span>{t('detail.withoutPlugin')}</span><i style={`width:${e.scoreWithout * 100}%`}></i><b>{e.scoreWithout.toFixed(2)}</b></div>}
+          </div>
+          <p class="quiet">{t('detail.evaluation', { count: e.cases, date: formatDate(e.date) })}{e.version !== item.version && `. ${t('detail.evaluationVersion', { version: e.version })}`}</p>
+        )}
+        {!component && !e && <p class="quiet">{t('detail.noEvaluation')}</p>}
+        <dl class="facts">
+          <dt>{t('detail.licence')}</dt><dd>{item.license ?? t('detail.notStated')}</dd>
+          <dt>{t('detail.origin')}</dt><dd>{item.origin ? <a href={item.origin}>{t('detail.adapted')}</a> : t('detail.notStated')}</dd>
+        </dl>
+      </section>
+      <section class="panel"><h2>{t('detail.details')}</h2>
+        <dl class="facts">{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+        <div class="links"><a href={sourceUrl(item, commit)}>{t('detail.source')}</a><a href={report}>{t('detail.report')}</a></div>
+      </section>
+    </div>
+  </article>
+</div>

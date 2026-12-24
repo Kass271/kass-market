@@ -1,0 +1,27 @@
+---
+import { getCatalog } from '../catalog/index.ts';
+import { GITHUB } from '../config.ts';
+import { t } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import { href, newsByDay, pagePath, typeText } from '../lib/format.ts';
+
+const { artifacts, changes } = getCatalog();
+const days = newsByDay(changes);
+const exists = new Set(artifacts.map((a) => a.id));
+---
+<Base title={t('site.whatsNew')}>
+  <div class="wrap page">
+    <header><h1>{t('site.whatsNew')}</h1></header>
+    {!days.length && <div class="message"><h2>{t('news.empty')}</h2></div>}
+    {days.map(([day, entries]) => (
+      <section><h2>{day}</h2><ul class="rows">
+        {entries.map((c) => (
+          <li>
+            <span><strong>{t(`news.${c.kind}`)}</strong>{' '}{exists.has(c.id) ? <a href={href(pagePath(c.id))}>{c.name}</a> : c.name}{c.kind === 'updated' && c.from && c.to && c.from !== c.to && ` ${c.from} → ${c.to}`}</span>
+            <span class="quiet">{typeText(c)} · {c.commit ? <a href={`${GITHUB}/commit/${c.commit}`}>{t('news.commit')}</a> : t('news.notCommitted')}</span>
+          </li>
+        ))}
+      </ul></section>
+    ))}
+  </div>
+</Base>

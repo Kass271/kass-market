@@ -1,0 +1,39 @@
+name: Plugins
+
+# Independent of the website: neither workflow waits for the other.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: plugins-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Plugin checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Validate the marketplace and its plugins
+        run: |
+          npm install --global @anthropic-ai/claude-code@2
+          claude plugin validate . --strict
+          for plugin in plugins/*/; do claude plugin validate "$plugin" --strict; done
+      - name: Check dependencies, references and documentation
+        run: node scripts/check-plugins.mjs
+      - name: Test the scripts
+        run: |
+          node --test scripts/*.test.mjs
+          python3 -B plugins/sdd-engineering/skills/workflow-retro/scripts/test_retro_stats.py
