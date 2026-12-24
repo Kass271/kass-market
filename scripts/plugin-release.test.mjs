@@ -72,11 +72,12 @@ test('the first release tags the current version without a new commit', () => {
 
 test('a release bumps the version, commits and tags', () => {
   script('release', 'kit');
-  write(SKILL, skill('two'));
+  write(SKILL, skill('two, from kit 1.0.0'));
   commit('change');
   const result = script('release', 'kit', 'minor');
   assert.equal(result.status, 0, result.output);
   assert.equal(version(), '1.1.0');
+  assert.equal(readFileSync(join(repo, SKILL), 'utf8'), skill('two, from kit 1.1.0'));
   assert.equal(git('log', '-1', '--format=%s'), 'release(kit): v1.1.0');
   assert.equal(git('rev-parse', 'kit--v1.1.0^{commit}'), git('rev-parse', 'HEAD'));
   assert.equal(git('status', '--porcelain'), '');

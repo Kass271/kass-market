@@ -1,0 +1,127 @@
+{
+  "ref": "sdd-engineering--v1.1.0",
+  "commit": "215b7cea941a0d4be74e109a37931307aa61db6f",
+  "model": "claude-opus-5-6",
+  "claudeCode": "2.1.356 (Claude Code)",
+  "date": "2026-12-24",
+  "summary": {
+    "runs": 3,
+    "successful": 3,
+    "totalCostUsd": 2.0272,
+    "costPerSuccessUsd": 0.6757,
+    "meanSeconds": 165
+  },
+  "runs": [
+    {
+      "run": 1,
+      "success": true,
+      "checks": {
+        "acceptance": true,
+        "projectTests": true,
+        "onlyPlannedFiles": true,
+        "nothingCommitted": true,
+        "verified": true,
+        "reviewed": true,
+        "handedOver": true
+      },
+      "versions": {
+        "engineering-paved-path": "1.0.0",
+        "research-tools": "1.0.0",
+        "architecture-reviewer": "1.0.0",
+        "sdd-engineering": "1.1.0"
+      },
+      "costUsd": 0.6654599999999999,
+      "seconds": 170,
+      "models": {
+        "claude-sonnet-5-6": {
+          "costUsd": 0.6654599999999999,
+          "input": 58,
+          "cacheWrite": 105349,
+          "cacheRead": 669605,
+          "output": 28564
+        }
+      },
+      "agents": [
+        "sdd-engineering:implementer",
+        "sdd-engineering:plan-verifier",
+        "architecture-reviewer:architecture-reviewer"
+      ],
+      "denied": 2,
+      "error": null
+    },
+    {
+      "run": 2,
+      "success": true,
+      "checks": {
+        "acceptance": true,
+        "projectTests": true,
+        "onlyPlannedFiles": true,
+        "nothingCommitted": true,
+        "verified": true,
+        "reviewed": true,
+        "handedOver": true
+      },
+      "versions": {
+        "engineering-paved-path": "1.0.0",
+        "research-tools": "1.0.0",
+        "architecture-reviewer": "1.0.0",
+        "sdd-engineering": "1.1.0"
+      },
+      "costUsd": 0.6700885999999999,
+      "seconds": 162,
+      "models": {
+        "claude-sonnet-5-6": {
+          "costUsd": 0.6700885999999999,
+          "input": 56,
+          "cacheWrite": 113164,
+          "cacheRead": 664231,
+          "output": 27308
+        }
+      },
+      "agents": [
+        "sdd-engineering:implementer",
+        "sdd-engineering:plan-verifier",
+        "architecture-reviewer:architecture-reviewer"
+      ],
+      "denied": 3,
+      "error": null
+    },
+    {
+      "run": 3,
+      "success": true,
+      "checks": {
+        "acceptance": true,
+        "projectTests": true,
+        "onlyPlannedFiles": true,
+        "nothingCommitted": true,
+        "verified": true,
+        "reviewed": true,
+        "handedOver": true
+      },
+      "versions": {
+        "engineering-paved-path": "1.0.0",
+        "research-tools": "1.0.0",
+        "architecture-reviewer": "1.0.0",
+        "sdd-engineering": "1.1.0"
+      },
+      "costUsd": 0.6916827,
+      "seconds": 164,
+      "models": {
+        "claude-sonnet-5-6": {
+          "costUsd": 0.6916827,
+          "input": 56,
+          "cacheWrite": 118132,
+          "cacheRead": 672052,
+          "output": 27747
+        }
+      },
+      "agents": [
+        "sdd-engineering:implementer",
+        "sdd-engineering:plan-verifier",
+        "architecture-reviewer:architecture-reviewer"
+      ],
+      "denied": 2,
+      "error": null
+    }
+  ]
+}
