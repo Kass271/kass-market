@@ -5,7 +5,7 @@ import { posix } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 import { GITHUB } from '../config.ts';
-import type { Artifact, ArtifactType, RunsCode } from '../lib/types.ts';
+import type { Artifact, ArtifactType, Dependency, RunsCode } from '../lib/types.ts';
 import type { Tree } from './tree.ts';
 
 export type ParsedArtifact = Omit<Artifact, 'addedAt' | 'updatedAt'> & { fingerprint: string };
@@ -21,11 +21,15 @@ const webAddress = z.string().regex(/^https?:\/\/\S+$/, 'must be a web address')
 const metadata = z.looseObject({ origin: webAddress.optional() }).optional();
 const author = z.union([text, z.looseObject({ name: text })]).optional();
 const Market = z.looseObject({ name: text, description: z.string().optional(), metadata: z.looseObject({ description: z.string().optional() }).optional(), plugins: z.array(z.unknown()) });
+const dependencies = z.array(z.union([
+  text.transform((name) => ({ name, version: null, marketplace: null })),
+  z.looseObject({ name: text, version: text.optional(), marketplace: text.optional() }).transform((d) => ({ name: d.name, version: d.version ?? null, marketplace: d.marketplace ?? null })),
+])).optional();
 const Entry = z.looseObject({
   name: text, source: z.union([text, z.looseObject({ source: text })]), description: text.optional(), category: text.optional(),
-  tags: z.array(text).optional(), version: text.optional(), author, license: text.optional(), metadata,
+  tags: z.array(text).optional(), version: text.optional(), author, license: text.optional(), metadata, dependencies,
 });
-const Manifest = z.looseObject({ name: text, description: text.optional(), version: text.optional(), author, license: text.optional() });
+const Manifest = z.looseObject({ name: text, description: text.optional(), version: text.optional(), author, license: text.optional(), dependencies });
 const list = z.union([z.string().transform((s) => s.split(',').map((x) => x.trim()).filter(Boolean)), z.array(z.string())]).nullish();
 const Front = z.looseObject({
   name: text.optional(), description: text.optional(), license: text.optional(), metadata: metadata.nullable(),
@@ -108,7 +112,7 @@ export function parseMarket(tree: Tree): ParsedMarket {
     for (const key of CUSTOM) if (key in entry) report(label, `"${key}" is not supported; keep components in the standard folders`);
     const shared = {
       plugin: entry.name, category: entry.category ?? null, tags: entry.tags ?? [], externalUrl: null as string | null,
-      invocable: false, tools: [] as string[], model: null, skills: [] as string[], evaluation: null, body: '', bodyPath: null as string | null,
+      invocable: false, tools: [] as string[], model: null, skills: [] as string[], dependencies: [] as Dependency[], evaluation: null, body: '', bodyPath: null as string | null,
     };
 
     if (typeof entry.source !== 'string') {
@@ -117,7 +121,7 @@ export function parseMarket(tree: Tree): ParsedMarket {
       if (!entry.description) report(label, 'description is missing');
       add(label, {
         ...shared, type: 'plugin', name: entry.name, description: entry.description ?? '', version: entry.version ?? null, author: authorName(entry.author),
-        license: entry.license ?? null, origin: entry.metadata?.origin ?? null, runs: [], path: null, externalUrl: url,
+        license: entry.license ?? null, origin: entry.metadata?.origin ?? null, runs: [], path: null, externalUrl: url, dependencies: entry.dependencies ?? [],
       }, entry);
       return;
     }
@@ -196,12 +200,17 @@ export function parseMarket(tree: Tree): ParsedMarket {
     const description = entry.description ?? manifest.description;
     if (!description) report(manifestFile, 'description is missing');
     add(manifestFile, {
-      ...base, type: 'plugin', name: entry.name, description: description ?? '', path: root,
+      ...base, type: 'plugin', name: entry.name, description: description ?? '', path: root, dependencies: manifest.dependencies ?? entry.dependencies ?? [],
       body: readme ? tree.read(`${root}/${readme}`).trim() : '', bodyPath: readme ? `${root}/${readme}` : null,
       evaluation: has('evals/summary.json') ? json(`${root}/evals/summary.json`, Summary) : null,
     }, [entry, hashes(() => true)]);
     for (const part of parts) add(...part);
   });
+
+  const plugins = new Set(artifacts.filter((a) => a.type === 'plugin').map((a) => a.name));
+  for (const { name, path, dependencies: needs } of artifacts) {
+    for (const d of needs) if (!d.marketplace && !plugins.has(d.name)) report(path ? `${path}/.claude-plugin/plugin.json` : MARKET, `${name} depends on "${d.name}", which is not in this marketplace`);
+  }
 
   return { marketplace: { name: market.name, description: market.description ?? market.metadata?.description ?? '' }, artifacts, problems };
 }

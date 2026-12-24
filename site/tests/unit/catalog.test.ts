@@ -40,6 +40,16 @@ test('a new artifact appears after a rebuild without any other change, also befo
   expect(ids()).not.toContain('db-kit/skill/react-testing');
 });
 
+test('dependencies are read from the manifest, and an unknown one is a problem', () => {
+  repo.write(FIXTURE).commit('2026-12-01T10:00:00Z');
+  const plugin = buildCatalog(repo.root).artifacts.find((a) => a.id === 'db-kit');
+  expect(plugin?.dependencies).toEqual([
+    { name: 'react-kit', version: '^1.0.0', marketplace: null }, { name: 'remote-kit', version: null, marketplace: null }, { name: 'elsewhere', version: null, marketplace: 'other-market' },
+  ]);
+  repo.write(manifest('db-kit', { dependencies: ['gone'] }));
+  expect(problems()).toContain('plugins/db-kit/.claude-plugin/plugin.json: db-kit depends on "gone"');
+});
+
 test('EC-1: a marketplace without plugins is valid', () => {
   repo.write(market()).commit('2026-12-01T10:00:00Z');
   expect(ids()).toEqual([]);

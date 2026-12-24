@@ -5,7 +5,7 @@ created: 2026-12-22
 scope: site
 modules: [site]
 status: approved
-revision: 2
+revision: 3
 author: specreator
 design: ["SRC-1 text: user request 'GitHub Pages UI Catalog Specification', 2026-12-22", "SRC-2 text: scope proposal accepted by the user, 2026-12-22", "SRC-3 docs: Claude Code plugin documentation", "SRC-4 docs: GitHub Pages documentation", "SRC-5 repository: Kass271/kass-market", "SRC-6 text: user request to include all proposed features and prepare for UI design, 2026-12-23", "SRC-7 text: design requirements from the user, 2026-12-23", "Design: site/design/ (interactive prototype)"]
 related: []
@@ -257,7 +257,7 @@ Lifecycle: all data is regenerated on each build. A removed artifact disappears 
 | IF-3 | user → site | Start page URL parameters `q` (text), `type`, `plugin`, `category` (each repeatable) | Unknown parameters and values are ignored | site |
 | IF-4 | user → site | Detail page URL `/plugins/<plugin>/` and `/plugins/<plugin>/<type>/<name>/`, below the site's base path. The common prefix keeps plugin names from colliding with other pages | Stable while the names do not change | site |
 | IF-5 | maintainer → build | Synonym list and sample query list | word → synonyms; query → expected artifacts | site |
-| IF-6 | site → tools | `/catalog.json`: `schemaVersion` (number, 1), `commit`, `builtAt`, `marketplace` (`name`, `repository`), `artifacts[]` with `type`, `name`, `plugin`, `description`, `category` (nullable), `tags`, `version` (nullable), `license` (nullable), `origin` (nullable), `runsCode` (list), `url`, `sourceUrl`, `updatedAt` | Main text is not included | site |
+| IF-6 | site → tools | `/catalog.json`: `schemaVersion` (number, 1), `commit`, `builtAt`, `marketplace` (`name`, `repository`), `artifacts[]` with `type`, `name`, `plugin`, `description`, `category` (nullable), `tags`, `version` (nullable), `license` (nullable), `origin` (nullable), `dependencies` (list of `name`, `version` and `marketplace`, both nullable), `runsCode` (list), `url`, `sourceUrl`, `updatedAt` | Main text is not included | site |
 | IF-7 | repository → build | `evals/summary.json` in a local plugin: `version`, `date`, `cases` (number), `scoreWith` (0–1), `scoreWithout` (0–1, optional) | Taken by the maintainer from the result of `claude plugin eval` | site |
 | IF-8 | repository → build | `license`, and `metadata.origin` (web address), in the marketplace entry or a skill's frontmatter; `license` also in `plugin.json` | Optional | Claude Code format (SRC-3); `origin` is defined by the site |
 | IF-9 | user → site | Set page URL parameter `plugins` (names separated by commas) | Unknown names are reported (EC-9) | site |
@@ -597,6 +597,7 @@ Not verified yet: AC-20 on GitHub itself, V-1 to V-4 and V-9 to V-13, which need
 | 2 | 2026-12-23 | in-review | Revision 1 was approved. Added the version 2 features (US-5 to US-9, FR-035 to FR-052), the UI design brief (§11a), the design prototype with theme choice (FR-053) and D-6 to D-8; detail page addresses now start with `/plugins/` |
 | 2 | 2026-12-23 | approved | Approved by the user in chat, together with the design; Q-3 stays open and Q-4 uses its default |
 | 2 | 2026-12-24 | approved | Recorded D-9, D-10 (user decisions) and the differences as built (§19); no requirement changed |
+| 3 | 2026-12-24 | approved | Dependencies of a plugin on its page and in IF-6, as approved by the user in `docs/specs/2026-12-24-plugin-collection.md` (FR-16) |
 
 ## 21. Traceability matrix
 

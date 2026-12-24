@@ -43,9 +43,9 @@ export function newsByDay(changes: Change[]): [string, Change[]][] {
 export function related(item: Artifact, all: Artifact[]): { item: Artifact; reason: string }[] {
   const found = new Map<string, { item: Artifact; reason: string }>();
   const add = (other: Artifact, reason: string) => void (other.id !== item.id && !found.has(other.id) && found.set(other.id, { item: other, reason }));
-  const uses = (a: Artifact) => all.filter((x) => x.type === 'skill' && x.plugin === a.plugin && a.skills.some((s) => s.replace(`${a.plugin}:`, '') === x.name));
+  const uses = (a: Artifact) => all.filter((x) => x.type === 'skill' && a.skills.some((s) => s === `${x.plugin}:${x.name}` || (x.plugin === a.plugin && s === x.name)));
   for (const x of uses(item)) add(x, 'Uses');
-  for (const x of all) if (x.plugin === item.plugin && uses(x).includes(item)) add(x, 'Used by');
+  for (const x of all) if (uses(x).includes(item)) add(x, 'Used by');
   for (const x of all) {
     if (x.plugin === item.plugin || x.type !== item.type) continue;
     const topic = x.tags.find((t) => item.tags.includes(t)) ?? (x.category === item.category ? x.category : null);

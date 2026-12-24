@@ -182,7 +182,7 @@ test('AC-33: catalog.json lists every artifact and never a credential', async ({
   expect(catalog).toMatchObject({ schemaVersion: 1, marketplace: { name: 'fixture-market', repository: 'Kass271/kass-market' } });
   expect(catalog.artifacts).toHaveLength(10);
   for (const a of catalog.artifacts) {
-    expect(Object.keys(a)).toEqual(['type', 'name', 'plugin', 'description', 'category', 'tags', 'version', 'license', 'origin', 'runsCode', 'url', 'sourceUrl', 'updatedAt']);
+    expect(Object.keys(a)).toEqual(['type', 'name', 'plugin', 'description', 'category', 'tags', 'version', 'license', 'origin', 'dependencies', 'runsCode', 'url', 'sourceUrl', 'updatedAt']);
     expect((await request.get(new URL(a.url).pathname)).status()).toBe(200);
   }
   expect(text).not.toContain('fixture-credential');
@@ -214,4 +214,14 @@ test('without JavaScript the cards, pages and commands are readable', async ({ b
   await page.goto('http://localhost:4391/kass-market/plugins/db-kit/');
   await expect(page.getByText('/plugin install db-kit@fixture-market')).toBeVisible();
   await context.close();
+});
+
+test('a plugin page links to the plugins it depends on, and back', async ({ page }) => {
+  await page.goto('./plugins/db-kit/');
+  const needs = page.locator('section', { has: page.getByRole('heading', { name: 'Depends on' }) });
+  await expect(needs.getByRole('listitem')).toHaveCount(3);
+  await expect(needs).toContainText('From the marketplace other-market');
+  await needs.getByRole('link', { name: 'react-kit' }).click();
+  await page.locator('section', { has: page.getByRole('heading', { name: 'Needed by' }) }).getByRole('link', { name: 'db-kit' }).click();
+  await expect(page).toHaveURL(/plugins\/db-kit\/$/);
 });

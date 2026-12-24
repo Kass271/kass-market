@@ -17,6 +17,12 @@ export interface RunsCode {
 export interface Evaluation {
   version: string; date: string; cases: number; scoreWith: number; scoreWithout?: number | undefined;
 }
+export interface Dependency {
+  name: string;
+  version: string | null;
+  /** Set when it comes from another marketplace, which this catalog cannot link to. */
+  marketplace: string | null;
+}
 export interface Artifact {
   /** `<plugin>` or `<plugin>/<type>/<name>`; also its address below `/plugins/`. */
   id: string;
@@ -42,6 +48,8 @@ export interface Artifact {
   tools: string[];
   model: string | null;
   skills: string[];
+  /** Plugins that Claude Code installs together with this one; only on the plugin itself. */
+  dependencies: Dependency[];
   evaluation: Evaluation | null;
   addedAt: string;
   updatedAt: string;

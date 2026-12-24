@@ -72,7 +72,7 @@ await user.click(button);
   'plugins/react-kit/skills/react-testing/references/queries.md': 'More.',
   'plugins/react-kit/skills/react-forms/SKILL.md': doc({ description: 'Use when building inputs in React.', 'user-invocable': 'false' }, 'Every one of the forms keeps what the user typed when a request fails.'),
   'plugins/react-kit/agents/ui-reviewer.md': doc({ name: 'ui-reviewer', description: 'Read-only reviewer for React changes.', tools: 'Read, Grep, Glob', model: 'sonnet', skills: 'react-testing' }, 'Report findings with a file and a line.'),
-  ...manifest('db-kit', { version: '2.0.1', description: 'Schema design and safe migrations.' }),
+  ...manifest('db-kit', { version: '2.0.1', dependencies: [{ name: 'react-kit', version: '^1.0.0' }, 'remote-kit', { name: 'elsewhere', marketplace: 'other-market' }], description: 'Schema design and safe migrations.' }),
   'plugins/db-kit/skills/postgres-design/SKILL.md': doc({ name: 'postgres-design', description: 'Use when designing PostgreSQL tables.' }, 'Always store times as timestamptz.'),
   'plugins/db-kit/commands/migrate.md': doc({ description: 'Create a migration and show it.' }, 'Compare the schema with the database.'),
   'plugins/db-kit/hooks/hooks.json': { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: '"${CLAUDE_PLUGIN_ROOT}/scripts/check-sql.sh"' }] }] } },

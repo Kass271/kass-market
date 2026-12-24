@@ -15,6 +15,8 @@ const { artifacts, commit, marketplace } = getCatalog();
 const component = item.type !== 'plugin';
 const label = TYPE_LABEL[item.type];
 const parts = component ? [] : artifacts.filter((a) => a.plugin === item.plugin && a.type !== 'plugin');
+const linked = item.dependencies.map((d) => ({ ...d, plugin: d.marketplace ? undefined : artifacts.find((a) => a.id === d.name) }));
+const neededBy = component ? [] : artifacts.filter((a) => a.dependencies.some((d) => !d.marketplace && d.name === item.name));
 const similar = related(item, artifacts);
 const e = item.evaluation;
 const facts = [
@@ -54,6 +56,16 @@ const report = issueUrl(`Problem with ${item.plugin}: ${item.name}`,
       {parts.length > 0 && (
         <section><h2>What's inside</h2><ul class="rows">
           {parts.map((p) => <li><a href={href(pagePath(p.id))}>{p.name}</a><span class="quiet">{TYPE_LABEL[p.type]}. {clip(p.description, 110)}</span></li>)}
+        </ul></section>
+      )}
+      {linked.length > 0 && (
+        <section><h2>Depends on</h2><p>Claude Code installs {linked.length === 1 ? 'this plugin' : 'these plugins'} automatically.</p><ul class="rows">
+          {linked.map((d) => <li>{d.plugin ? <a href={href(pagePath(d.plugin.id))}>{d.name}</a> : <b>{d.name}</b>}<span class="quiet">{[d.version && `Version ${d.version}`, d.marketplace && `From the marketplace ${d.marketplace}`, d.plugin?.runs.length && 'Runs code', d.plugin && clip(d.plugin.description, 110)].filter(Boolean).join('. ')}</span></li>)}
+        </ul></section>
+      )}
+      {neededBy.length > 0 && (
+        <section><h2>Needed by</h2><ul class="rows">
+          {neededBy.map((p) => <li><a href={href(pagePath(p.id))}>{p.name}</a><span class="quiet">{clip(p.description, 110)}</span></li>)}
         </ul></section>
       )}
       {item.body && item.bodyPath && <section><h2>{component ? 'Instructions' : 'About'}</h2><div class="prose" set:html={renderMarkdown(item.body, item.bodyPath, commit)} /></section>}

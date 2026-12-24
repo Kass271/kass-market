@@ -10,7 +10,7 @@ export const GET = () => {
     schemaVersion: 1, commit, builtAt, marketplace: { name: marketplace.name, repository: REPO },
     artifacts: artifacts.map((a) => ({
       type: a.type, name: a.name, plugin: a.plugin, description: a.description, category: a.category, tags: a.tags, version: a.version,
-      license: a.license, origin: a.origin, runsCode: [...new Set(a.runs.map((r) => r.kind))], url: `${SITE}${pagePath(a.id)}`, sourceUrl: sourceUrl(a, commit), updatedAt: a.updatedAt,
+      license: a.license, origin: a.origin, dependencies: a.dependencies, runsCode: [...new Set(a.runs.map((r) => r.kind))], url: `${SITE}${pagePath(a.id)}`, sourceUrl: sourceUrl(a, commit), updatedAt: a.updatedAt,
     })),
   }, null, 2), { headers: { 'content-type': 'application/json' } });
 };
