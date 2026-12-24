@@ -4,6 +4,8 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 type Files = Record<string, string | object>;
+/** Set for every command: a merge needs an author too, and a build server has none. */
+const AUTHOR = { GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com' };
 export class TestMarket {
   readonly root: string;
   constructor(root: string) {
@@ -13,7 +15,7 @@ export class TestMarket {
     this.git('init', '-qb', 'main');
   }
   git(...args: string[]): string {
-    return execFileSync('git', args, { cwd: this.root, encoding: 'utf8', env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', ...this.dates } }).trim();
+    return execFileSync('git', args, { cwd: this.root, encoding: 'utf8', env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', ...AUTHOR, ...this.dates } }).trim();
   }
   private dates: Record<string, string> = {};
   write(files: Files): this {
@@ -30,7 +32,7 @@ export class TestMarket {
   commit(date: string): string {
     this.dates = { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date };
     this.git('add', '-A');
-    this.git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'change');
+    this.git('commit', '-qm', 'change');
     return this.git('rev-parse', 'HEAD');
   }
 }

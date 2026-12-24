@@ -1,11 +1,11 @@
 // Builds the real site from each test marketplace, one after the other: builds share temporary files.
 import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 export const SITES = [{ kind: 'fixture', port: 4391 }, { kind: 'empty', port: 4392 }];
 export const siteEnv = (kind: string) => {
-  const dir = join(tmpdir(), `kass-site-${kind}`);
+  // On the same disk as the site, because Astro moves files while it builds.
+  const dir = resolve('node_modules/.test-sites', kind);
   return { MARKET_ROOT: join(dir, 'market'), OUT_DIR: join(dir, 'dist'), CACHE_DIR: join(dir, 'cache'), ASTRO_TELEMETRY_DISABLED: '1' };
 };
 if (import.meta.main) {
