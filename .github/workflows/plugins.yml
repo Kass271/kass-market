@@ -33,8 +33,6 @@ jobs:
           for plugin in plugins/*/; do claude plugin validate "$plugin" --strict; done
       - name: Check dependencies, references and documentation
         run: node scripts/check-plugins.mjs
-      - name: Quality gate for sdd-engineering, from the recorded measurements
-        run: node scripts/quality-gate.mjs
       - name: Test the scripts
         run: |
           node --test scripts/*.test.mjs

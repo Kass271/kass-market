@@ -14,43 +14,7 @@ Node, git and the `claude` CLI, and must run on an up-to-date `main` with a clea
 The script validates, commits and tags locally, then prints the push command. **Nothing reaches
 users until you run it.** If a step fails, it restores the starting state.
 
-## The stable channel
-
-Users choose a channel when they add the marketplace. A project should use `stable`.
-
-| Channel | Added with | Contains |
-|---|---|---|
-| `stable` | `/plugin marketplace add Kass271/kass-market#stable` | One verified release |
-| latest | `/plugin marketplace add Kass271/kass-market` | `main` |
-
-| Task | Command |
-|---|---|
-| Offer a release to `stable` users | `node scripts/stable-channel.mjs sdd-engineering--v1.1.0` |
-| Take it back | `node scripts/stable-channel.mjs sdd-engineering--v1.0.0` |
-| Preview either | add `--dry-run` |
-
-The script prints the push command. It adds a commit with exactly the files of that release, so all
-plugins get the versions they had then, and the branch history is never rewritten. Claude Code installs
-any version that differs, so users really return to 1.0.0:
-
-```
-/plugin marketplace update kass-market
-claude plugin update sdd-engineering@kass-market --scope project
-```
-
-After a rollback, repeat the smoke evaluation: `node scripts/eval-run.mjs origin/stable smoke`.
-
-Which undo to use: move `stable` back first, because it is quick and restores a verified version. Then
-fix `main`, or publish the old content under a new version with `plugin-release.mjs rollback`.
-
-## Before a release of sdd-engineering
-
-Measure it and record the results; `node scripts/quality-gate.mjs` then decides. See
-[COST-BASELINE.md](COST-BASELINE.md).
-
-## Good to know
-
-- **A rollback on `main` goes forward.** Rolling back 1.1.0 to 1.0.0 publishes the 1.0.0 content as 1.1.1.
+- **A rollback goes forward.** Rolling back 1.1.0 to 1.0.0 publishes the 1.0.0 content as 1.1.1.
   Published tags are never moved or deleted.
 - **Users without auto-update** get either change only after running
   `claude plugin update <plugin>@<marketplace>`. For a harmful release, tell them.
