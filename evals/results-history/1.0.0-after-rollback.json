@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "ref": "origin/stable",
+  "date": "2026-12-24",
+  "claudeCode": "2.1.358",
+  "costUsd": 2.23,
+  "cases": [
+    {
+      "name": "run-needs-a-plan",
+      "score": 1,
+      "runs": 3,
+      "failed": []
+    },
+    {
+      "name": "run-to-hand-over",
+      "score": 1,
+      "runs": 3,
+      "failed": []
+    }
+  ]
+}

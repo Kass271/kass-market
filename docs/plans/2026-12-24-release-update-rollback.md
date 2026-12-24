@@ -5,13 +5,13 @@ Each phase starts only after the owner approves it, and ends with evidence for i
 
 | Phase | Result | Needs from the owner | Status |
 |---|---|---|---|
-| 1. Publish | Plugins on `main`, catalog online | Merge decision, repository settings | merged; the site waits for the repository settings |
+| 1. Publish | Plugins on `main`, catalog online | Merge decision, repository settings | merged, site online; required checks not set |
 | 2. Release 1.0.0 | Tags, `stable` channel, clean installation from GitHub | Approval to push tags and a branch | done |
-| 3. Second project | Plugins installed in DevDigest | Approval for a pull request there | installed; pull request in review |
+| 3. Second project | Plugins installed in DevDigest | Approval for a pull request there | installed on a pushed branch; pull request not opened yet |
 | 4. Baseline | Evaluation and cost of 1.0.0 | Approval of the cost | done |
-| 5. Release 1.1.0 | New behaviour, optimization, update observed | Approval of the behaviour, cost, merge and release | not started |
-| 6. Rollback | `stable` back on a working 1.0.0 | Approval to move the channel | not started |
-| 7. Hand-over | Video and acceptance check | Recording the video | not started |
+| 5. Release 1.1.0 | New behaviour, optimization, update observed | Approval of the behaviour, cost, merge and release | done |
+| 6. Rollback | `stable` back on a working 1.0.0 | Approval to move the channel | done |
+| 7. Hand-over | Video and acceptance check | Recording the video | done |
 
 Pull requests: #1 (phase 1) and one for 1.1.0 (phase 5) here, and one in DevDigest (phase 3).
 
