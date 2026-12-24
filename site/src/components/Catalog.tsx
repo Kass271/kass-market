@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GITHUB, LIMITS } from '../config.ts';
+import { t } from '../i18n/index.ts';
 import { href, requestUrl } from '../lib/format.ts';
 import { createSearch, parseQuery, type Synonyms } from '../lib/search.ts';
-import { TYPE_PLURAL, TYPES, type ArtifactType, type CardItem } from '../lib/types.ts';
+import { TYPES, type ArtifactType, type CardItem } from '../lib/types.ts';
 import Card from './Card.tsx';
 import { Icon } from './Tags.tsx';
 
@@ -10,7 +11,7 @@ const NONE = 'uncategorised';
 const KEYS = ['type', 'category', 'plugin'] as const;
 type Filters = Record<(typeof KEYS)[number], string[]>;
 const NO_FILTERS: Filters = { type: [], category: [], plugin: [] };
-const EXAMPLES = ['I need a skill for unit testing', 'mocking', 'plugins'];
+const EXAMPLES = [t('search.example1'), t('search.example2'), t('search.example3')];
 const value = (item: CardItem, key: (typeof KEYS)[number]) => (key === 'category' ? (item.category ?? NONE) : item[key]);
 
 interface Props { items: CardItem[]; market: string; synonyms: Synonyms }
@@ -74,11 +75,11 @@ export default function Catalog({ items, market, synonyms }: Props) {
 
   const active = KEYS.reduce((n, key) => n + on[key].length, 0);
   const waiting = Boolean(query) && !search && !failed;
-  const count = waiting ? 'Preparing search…' : `${shown.length} ${shown.length === 1 ? 'result' : 'results'}`;
+  const count = waiting ? t('search.preparing') : t('search.results', { count: shown.length });
   const toggle = (key: (typeof KEYS)[number], v: string) => setOn({ ...on, [key]: on[key].includes(v) ? on[key].filter((x) => x !== v) : [...on[key], v] });
   const reset = (next: Filters) => { setOn(next); field.current?.focus(); };
-  const clear = active > 0 && <button className="btn" type="button" onClick={() => reset(NO_FILTERS)}>Clear filters</button>;
-  const request = (primary: boolean) => <a className={`btn${primary ? ' primary' : ''}`} href={requestUrl(query)} target="_blank" rel="noopener">Request a skill</a>;
+  const clear = active > 0 && <button className="btn" type="button" onClick={() => reset(NO_FILTERS)}>{t('filters.clear')}</button>;
+  const request = (primary: boolean) => <a className={`btn${primary ? ' primary' : ''}`} href={requestUrl(query)} target="_blank" rel="noopener">{t('search.request')}</a>;
   const group = (key: (typeof KEYS)[number], title: string, label = (v: string) => v) => (
     <fieldset>
       <legend>{title}</legend>
@@ -93,32 +94,32 @@ export default function Catalog({ items, market, synonyms }: Props) {
 
   if (!items.length) {
     return (
-      <div className="wrap page"><h1>What do you need Claude to do?</h1>
-        <div className="message"><h2>No plugins published yet</h2><p>New plugins will appear here as soon as they are merged.</p><a href={GITHUB}>View the repository on GitHub</a></div>
+      <div className="wrap page"><h1>{t('search.heading')}</h1>
+        <div className="message"><h2>{t('empty.title')}</h2><p>{t('empty.text')}</p><a href={GITHUB}>{t('empty.repository')}</a></div>
       </div>
     );
   }
   return (
     <div className="wrap">
       <div className="search-area">
-        <h1>What do you need Claude to do?</h1>
+        <h1>{t('search.heading')}</h1>
         <form className="search" role="search" onSubmit={(e) => e.preventDefault()}>
           <Icon name="search" size={22} />
-          <label className="sr" htmlFor="q">Search plugins, skills, agents, commands, hooks and MCP servers</label>
-          <input ref={field} id="q" type="search" maxLength={LIMITS.query} autoComplete="off" placeholder="Describe a task" value={query} onChange={(e) => setQuery(e.target.value)} />
-          {query && <button className="btn" type="button" onClick={() => { setQuery(''); field.current?.focus(); }}>Clear</button>}
+          <label className="sr" htmlFor="q">{t('search.label')}</label>
+          <input ref={field} id="q" type="search" maxLength={LIMITS.query} autoComplete="off" placeholder={t('search.placeholder')} value={query} onChange={(e) => setQuery(e.target.value)} />
+          {query && <button className="btn" type="button" onClick={() => { setQuery(''); field.current?.focus(); }}>{t('search.clear')}</button>}
         </form>
-        <div className="examples"><span className="quiet">Try</span>{EXAMPLES.map((e) => <button key={e} type="button" onClick={() => setQuery(e)}>{e}</button>)}</div>
+        <div className="examples"><span className="quiet">{t('search.try')}</span>{EXAMPLES.map((e) => <button key={e} type="button" onClick={() => setQuery(e)}>{e}</button>)}</div>
       </div>
       <div className="catalog">
-        <button className="btn toggle-filters" type="button" aria-controls="filters" aria-expanded={open} onClick={() => setOpen(!open)}>{active ? `Filters (${active})` : 'Filters'}</button>
-        <div className={`filters${open ? ' open' : ''}`} id="filters" role="group" aria-label="Filters">
-          {group('type', 'Type', (v) => TYPE_PLURAL[v as ArtifactType])}
-          {group('category', 'Category', (v) => (v === NONE ? 'No category' : v))}
-          {group('plugin', 'Plugin')}
+        <button className="btn toggle-filters" type="button" aria-controls="filters" aria-expanded={open} onClick={() => setOpen(!open)}>{active ? t('filters.titleActive', { count: active }) : t('filters.title')}</button>
+        <div className={`filters${open ? ' open' : ''}`} id="filters" role="group" aria-label={t('filters.title')}>
+          {group('type', t('filters.type'), (v) => t(`types.${v as ArtifactType}`))}
+          {group('category', t('filters.category'), (v) => (v === NONE ? t('filters.noCategory') : v))}
+          {group('plugin', t('filters.plugin'))}
         </div>
         <div id="results">
-          {failed && <div className="message warn"><p>Search is unavailable. You can still browse the catalog.</p><button className="btn" type="button" onClick={() => void load()}>Try again</button></div>}
+          {failed && <div className="message warn"><p>{t('search.unavailable')}</p><button className="btn" type="button" onClick={() => void load()}>{t('search.retry')}</button></div>}
           {shown.length ? (
             <>
               <div className="status"><p>{count}</p><div className="actions">{clear}{request(false)}</div></div>
@@ -126,14 +127,14 @@ export default function Catalog({ items, market, synonyms }: Props) {
             </>
           ) : (
             <div className="message">
-              <h2>Nothing matches{query && ` “${query}”`}</h2><p>Try fewer or more general words, or browse a category.</p>
+              <h2>{query ? t('search.nothingMatchesQuery', { query }) : t('search.nothingMatches')}</h2><p>{t('search.nothingMatchesHelp')}</p>
               <div className="actions">{clear}{options.category.filter((c) => c !== NONE).map((c) => <button key={c} className="btn" type="button" onClick={() => { setQuery(''); reset({ ...NO_FILTERS, category: [c] }); }}>{c}</button>)}</div>
-              <p>Is something missing from the marketplace?</p>{request(true)}
+              <p>{t('search.missing')}</p>{request(true)}
             </div>
           )}
         </div>
       </div>
-      <div className="sr" role="status" id="live">{started && (query || active > 0) ? (shown.length ? count : 'No results') : ''}</div>
+      <div className="sr" role="status" id="live">{started && (query || active > 0) ? (shown.length ? count : t('search.noResults')) : ''}</div>
     </div>
   );
 }

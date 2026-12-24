@@ -24,6 +24,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@astrojs/astro2tsx": "^0.1.6",
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",

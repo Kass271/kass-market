@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { clip, href, installCommand, pagePath } from '../lib/format.ts';
 import { matches, type Synonyms } from '../lib/search.ts';
 import type { CardItem } from '../lib/types.ts';
@@ -25,8 +26,8 @@ export default function Card({ item, body, market, ...match }: Match & { item: C
   const description = clip(item.description);
   const found = match.terms.length ? excerpt(body, match) : null;
   const install = installCommand(item.plugin, market);
-  const label = state === 'copied' ? 'Copied' : component ? 'Copy plugin install' : 'Copy install';
-  const where = [component && `Part of ${item.plugin}`, item.external && 'Hosted in another repository', item.category].filter(Boolean).join(' · ');
+  const label = state === 'copied' ? t('copy.copied') : component ? t('copy.pluginInstall') : t('copy.install');
+  const where = [component && t('artifact.partOf', { plugin: item.plugin }), item.external && t('artifact.external'), item.category].filter(Boolean).join(' · ');
   return (
     <li className="card">
       <div className="tags"><TypeTag type={item.type} />{item.runs && <RunsBadge />}<FreshTag addedAt={item.addedAt} updatedAt={item.updatedAt} /></div>
@@ -39,7 +40,7 @@ export default function Card({ item, body, market, ...match }: Match & { item: C
         <button className="btn" type="button" onClick={() => copy(install)} aria-label={`${label}: ${item.plugin}`}>{label}</button>
         {!component && <SetButton plugin={item.plugin} />}
       </div>
-      <span className="sr" role="status">{state === 'copied' ? 'Copied' : ''}</span>
+      <span className="sr" role="status">{state === 'copied' ? t('copy.copied') : ''}</span>
     </li>
   );
 }

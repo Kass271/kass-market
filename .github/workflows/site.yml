@@ -1,10 +1,16 @@
-name: Marketplace and site
+name: Website
 
+# Every change is built, because any skipped required check would block a pull request forever.
 on:
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
+
+# On main, runs wait for each other, so an older site can never replace a newer one.
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -12,13 +18,15 @@ permissions:
 env:
   ASTRO_TELEMETRY_DISABLED: 1
 
+defaults:
+  run:
+    working-directory: site
+
 jobs:
-  check:
+  build:
+    name: Website build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: site
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,43 +38,73 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
-      - name: Validate the marketplace and its plugins
-        working-directory: .
-        run: |
-          npm install --global @anthropic-ai/claude-code@2
-          claude plugin validate . --strict
-          for plugin in plugins/*/; do claude plugin validate "$plugin" --strict; done
-      - name: Check the plugins and test the scripts
-        working-directory: .
-        run: |
-          node scripts/check-plugins.mjs
-          node --test scripts/*.test.mjs
-          python3 -B plugins/sdd-engineering/skills/workflow-retro/scripts/test_retro_stats.py
       - run: npm run typecheck
-      - run: npm test
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: site/dist
 
+  test:
+    name: Website tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:e2e
+
   publish:
-    needs: check
-    # On GitHub Free, Pages needs a public repository. Until then this step is skipped.
+    name: Publish website
+    needs: [build, test]
+    # On GitHub Free, Pages needs a public repository. Until then this job is skipped.
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    concurrency:
-      group: pages
-      cancel-in-progress: false
+    timeout-minutes: 20
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: .
     steps:
+      - name: Is this still the latest commit?
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$latest" = "$GITHUB_SHA" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not published: main has moved on to $latest, which has its own run."
+          fi
       - id: deployment
+        if: steps.latest.outputs.yes
         uses: actions/deploy-pages@v5
+      - name: Does the website show this commit?
+        if: steps.latest.outputs.yes
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in $(seq 40); do
+            live=$(curl -fsSL --max-time 10 "${PAGE_URL%/}/catalog.json?commit=$GITHUB_SHA-$attempt" | jq -r .commit) || live=unavailable
+            if [ "$live" = "$GITHUB_SHA" ]; then echo "The website shows $live."; exit 0; fi
+            sleep "${WAIT:-15}"
+          done
+          echo "::error::The website shows $live instead of $GITHUB_SHA."
+          exit 1

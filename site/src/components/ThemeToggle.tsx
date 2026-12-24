@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { t } from '../i18n/index.ts';
 
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => { listeners.add(l); return () => void listeners.delete(l); };
@@ -17,5 +18,5 @@ export default function ThemeToggle() {
     }
     listeners.forEach((l) => l());
   };
-  return <button className="btn" id="theme" type="button" onClick={toggle}>{light ? 'Dark theme' : 'Light theme'}</button>;
+  return <button className="btn" id="theme" type="button" onClick={toggle}>{light ? t('site.darkTheme') : t('site.lightTheme')}</button>;
 }

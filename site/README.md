@@ -31,23 +31,41 @@ The build stops and lists every problem with its file if something is missing or
 agents, commands, hooks and MCP servers must be in Claude Code's standard folders. Output styles,
 themes and workflows are not supported yet, and the build says so rather than leaving them out.
 
+## Change a text
+
+All interface text is in [`src/i18n/en.json`](src/i18n/en.json). Code uses `t('search.results', { count })`,
+or `rich()` when a sentence contains a link. `{name}` is replaced by a value, and `one` / `other` are the
+singular and plural forms. `npm test` fails for text written into a component and for unused texts.
+Plugin names, descriptions and instructions come from the plugins.
+
 ## Publishing
 
-[`.github/workflows/site.yml`](../.github/workflows/site.yml) checks every pull request, and
-publishes `main` when all checks pass. A failed check leaves the published site as it was. To undo a
-change, revert its commit on `main`.
+[`site.yml`](../.github/workflows/site.yml) builds and tests the site for every pull request and every
+push to `main`, and publishes `main` when both pass. A failure leaves the published site as it was.
+To undo a change, revert its commit on `main`.
+
+| Check in a pull request | What it covers |
+|---|---|
+| Website build | Types, the build, and that the catalog equals the marketplace |
+| Website tests | Unit and browser tests |
+| Plugin checks | The plugins themselves, in [`plugins.yml`](../.github/workflows/plugins.yml); independent of the site |
+
+After publishing, the run also checks that the live site shows the new commit.
 
 Once, before the first publication, the repository owner:
 
 1. makes the repository public (needed for Pages on GitHub Free; until then publishing is skipped);
 2. selects **GitHub Actions** as the source in **Settings → Pages**;
-3. runs the workflow on `main` from the **Actions** tab.
+3. runs the **Website** workflow on `main` from the **Actions** tab;
+4. makes the three checks above required for `main` in **Settings → Rules**, so that a plugin that fails
+   its checks cannot be merged and then appear on the site.
 
 ## Where things are
 
 | Path | Contents |
 |---|---|
 | `src/catalog/` | Reads the marketplace files and git history |
+| `src/i18n/` | All interface text |
 | `src/lib/` | Search, commands, links, Markdown |
 | `src/components/`, `src/layouts/`, `src/pages/` | The pages |
 | `scripts/verify-dist.mjs` | Last check before publishing: same artifacts as the marketplace, nothing from other hosts, no credentials |

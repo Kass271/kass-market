@@ -1,4 +1,5 @@
-import { TYPE_LABEL, type ArtifactType } from '../lib/types.ts';
+import { t } from '../i18n/index.ts';
+import type { ArtifactType } from '../lib/types.ts';
 
 const PATHS = {
   plugin: 'M4 9h16l-1.5-5h-13zM5 9v11h14V9M10 20v-6h4v6', skill: 'M5 4h10l4 4v12H5zM9 12h6M9 16h6', agent: 'M12 3v3M6 6h12v10H6zM9.5 11h.01M14.5 11h.01M9 20h6',
@@ -8,7 +9,7 @@ const PATHS = {
 export const Icon = ({ name, size = 18 }: { name: keyof typeof PATHS; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>
 );
-export const TypeTag = ({ type }: { type: ArtifactType }) => <span className="type"><Icon name={type} />{TYPE_LABEL[type]}</span>;
+export const TypeTag = ({ type }: { type: ArtifactType }) => <span className="type"><Icon name={type} />{t(`type.${type}`)}</span>;
 export const RunsBadge = () => (
-  <span className="runs" title="This plugin includes hooks, servers or executables that can run on your computer."><Icon name="runs" size={16} />Runs code</span>
+  <span className="runs" title={t('artifact.runsCodeHint')}><Icon name="runs" size={16} />{t('artifact.runsCode')}</span>
 );

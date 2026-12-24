@@ -7,9 +7,9 @@ import type { Change } from '../../src/lib/types.ts';
 
 test('AC-30: "New" lasts 30 days', () => {
   const item = { addedAt: '2026-12-01T12:00:00Z', updatedAt: '2026-12-01T12:00:00Z' };
-  expect(freshness(item, new Date(2026, 11, 31, 12))).toBe('New');
+  expect(freshness(item, new Date(2026, 11, 31, 12))).toBe('new');
   expect(freshness(item, new Date(2027, 0, 1, 12))).toBeNull();
-  expect(freshness({ ...item, updatedAt: '2026-12-30T12:00:00Z' }, new Date(2027, 0, 1, 12))).toBe('Updated');
+  expect(freshness({ ...item, updatedAt: '2026-12-30T12:00:00Z' }, new Date(2027, 0, 1, 12))).toBe('updated');
 });
 test('FR-028: artifact text cannot add markup, scripts, remote images or unsafe links', () => {
   const html = renderMarkdown('# T\n\n<script>x</script> <img src=a onerror=b>\n\n[bad](javascript:alert(1)) [rel](../b.md#c) ![p](https://e.com/i.png)\n\n```html\n<b>\n```', 'plugins/k/skills/s/SKILL.md', 'abc');
@@ -35,14 +35,31 @@ test('FR-043: at most 100 changes, newest first, grouped by day', () => {
   expect(days[0]![1][0]!.id).toBe('119');
 });
 
+const workflow = (name: string) => parse(readFileSync(`../.github/workflows/${name}.yml`, 'utf8'));
 test('AC-20: only a passing change on main reaches the publish step', () => {
-  const workflow = parse(readFileSync('../.github/workflows/site.yml', 'utf8'));
-  expect(Object.keys(workflow.on).sort()).toEqual(['pull_request', 'push', 'workflow_dispatch']);
-  expect(workflow.on.push.branches).toEqual(['main']);
+  const site = workflow('site');
+  expect(Object.keys(site.on).sort()).toEqual(['pull_request', 'push', 'workflow_dispatch']);
+  // No path filter: a skipped required check would block a pull request.
+  expect(site.on.push).toEqual({ branches: ['main'] });
+  expect(site.on.pull_request).toBeNull();
   // `needs` stops publishing after any failed check; the condition stops it for pull requests.
-  expect(workflow.jobs.publish.needs).toBe('check');
-  expect(workflow.jobs.publish.if).toContain("github.ref == 'refs/heads/main'");
-  expect(workflow.jobs.publish.if).toContain("github.event_name != 'pull_request'");
-  expect(workflow.permissions).toEqual({ contents: 'read' });
-  expect(JSON.stringify(workflow.jobs.check)).not.toContain('continue-on-error');
+  expect(site.jobs.publish.needs).toEqual(['build', 'test']);
+  expect(site.jobs.publish.if).toContain("github.ref == 'refs/heads/main'");
+  expect(site.jobs.publish.if).toContain("github.event_name != 'pull_request'");
+  expect(site.permissions).toEqual({ contents: 'read' });
+  expect(JSON.stringify(site.jobs)).not.toContain('continue-on-error');
+});
+test('AC-36: the website and the plugins are checked separately, each under its own name', () => {
+  const [site, plugins] = [workflow('site'), workflow('plugins')];
+  expect(Object.values<{ name: string }>(site.jobs).map((j) => j.name)).toEqual(['Website build', 'Website tests', 'Publish website']);
+  expect(Object.values<{ name: string }>(plugins.jobs).map((j) => j.name)).toEqual(['Plugin checks']);
+  expect(site.jobs.build.needs ?? site.jobs.test.needs ?? plugins.jobs.check.needs).toBeUndefined();
+  expect(JSON.stringify(site)).not.toMatch(/claude plugin|check-plugins/);
+});
+test('AC-37: runs on main wait for each other, and an older commit is not published', () => {
+  const site = workflow('site');
+  expect(site.concurrency).toEqual({ group: 'website-${{ github.ref }}', 'cancel-in-progress': "${{ github.event_name == 'pull_request' }}" });
+  const [latest, ...later] = site.jobs.publish.steps;
+  expect(later).toHaveLength(2);
+  for (const step of later) expect(step.if).toBe(`steps.${latest.id}.outputs.yes`);
 });

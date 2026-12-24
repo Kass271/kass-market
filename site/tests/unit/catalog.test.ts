@@ -31,11 +31,13 @@ test('AC-18: every plugin and component becomes one artifact, sorted by type and
   ]);
 });
 
-test('a new artifact appears after a rebuild without any other change, also before it is committed', () => {
+test('an artifact that is added, changed or removed is right after a rebuild, also before it is committed', () => {
   repo.write(FIXTURE).commit('2026-12-01T10:00:00Z');
   repo.write({ 'plugins/db-kit/skills/react-testing/SKILL.md': doc({ name: 'react-testing', description: 'Another one.' }) });
   // EC-7: the same name in two plugins gives two artifacts with their own addresses.
   expect(ids()).toEqual(expect.arrayContaining(['db-kit/skill/react-testing', 'react-kit/skill/react-testing']));
+  repo.write({ 'plugins/db-kit/skills/react-testing/SKILL.md': doc({ name: 'react-testing', description: 'A better one.' }) });
+  expect(buildCatalog(repo.root).artifacts.find((a) => a.id === 'db-kit/skill/react-testing')?.description).toBe('A better one.');
   repo.remove('plugins/db-kit/skills/react-testing');
   expect(ids()).not.toContain('db-kit/skill/react-testing');
 });

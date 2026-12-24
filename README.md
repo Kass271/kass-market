@@ -25,6 +25,7 @@ Claude Code installs the needed plugins automatically.
 | `site/` | The catalog site: [how to run, test and publish it](site/README.md) |
 | `scripts/check-plugins.mjs` | Checks dependencies, references, documentation and portability of all plugins |
 | `scripts/plugin-release.mjs` | [Releasing a plugin and undoing a release](docs/releasing.md) |
+| `.github/workflows/` | `plugins.yml` checks the plugins; `site.yml` builds, tests and publishes the site |
 | `docs/specs/` | The specification of the plugin collection |
 
 The marketplace does not depend on the site. The site only reads the marketplace.

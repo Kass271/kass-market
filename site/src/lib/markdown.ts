@@ -2,6 +2,7 @@
 // loaded from other hosts, and unsafe link schemes are dropped by markdown-it (FR-028, EC-6).
 import MarkdownIt from 'markdown-it';
 import { posix } from 'node:path';
+import { t } from '../i18n/index.ts';
 import { GITHUB } from '../config.ts';
 
 export function renderMarkdown(source: string, file: string, commit: string): string {
@@ -29,10 +30,10 @@ export function renderMarkdown(source: string, file: string, commit: string): st
   const esc = md.utils.escapeHtml;
   md.renderer.rules.image = (tokens, i) => {
     const token = tokens[i]!;
-    return `<a href="${esc(resolveLink(String(token.attrGet('src') ?? '')))}" rel="noopener">Image: ${esc(token.content || 'open')}</a>`;
+    return `<a href="${esc(resolveLink(String(token.attrGet('src') ?? '')))}" rel="noopener">${esc(t('detail.image', { description: token.content || t('detail.imageWithoutDescription') }))}</a>`;
   };
   md.renderer.rules.fence = md.renderer.rules.code_block = (tokens, i) => `<pre tabindex="0"><code>${esc(tokens[i]!.content.replace(/\n$/, ''))}</code></pre>\n`;
-  md.renderer.rules.table_open = () => '<div class="scroll" tabindex="0" role="region" aria-label="Table"><table>';
+  md.renderer.rules.table_open = () => `<div class="scroll" tabindex="0" role="region" aria-label="${esc(t('detail.table'))}"><table>`;
   md.renderer.rules.table_close = () => '</table></div>';
   return md.render(source);
 }

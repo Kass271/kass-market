@@ -5,7 +5,7 @@ created: 2026-12-22
 scope: site
 modules: [site]
 status: approved
-revision: 3
+revision: 4
 author: specreator
 design: ["SRC-1 text: user request 'GitHub Pages UI Catalog Specification', 2026-12-22", "SRC-2 text: scope proposal accepted by the user, 2026-12-22", "SRC-3 docs: Claude Code plugin documentation", "SRC-4 docs: GitHub Pages documentation", "SRC-5 repository: Kass271/kass-market", "SRC-6 text: user request to include all proposed features and prepare for UI design, 2026-12-23", "SRC-7 text: design requirements from the user, 2026-12-23", "Design: site/design/ (interactive prototype)"]
 related: []
@@ -27,6 +27,7 @@ updated: 2026-12-24
 | SRC-5 | repository | `Kass271/kass-market`, checked through the GitHub API | 2026-12-22 |
 | SRC-6 | request | "Include all the previously proposed features, along with these three additional ones … so that we can use it as the basis for the UI design." The three were not included in the message (Q-3) | 2026-12-23 |
 | SRC-7 | request | Design requirements: all key screens, a fully interactive prototype, dark-first with an optional light theme, one design version, ready to implement in code, simple | 2026-12-23 |
+| SRC-8 | request | "Marketplace indexing, localization, and CI/CD build process", with the technical approach the user approved | 2026-12-24 |
 
 ## 1. Context
 
@@ -214,6 +215,10 @@ As a tool author, I want a stable catalog file, so that my tool can list and sea
 | FR-051 | THE site SHALL publish the catalog as a JSON file with the content of IF-6 | US-9 | SRC-2 "Version 2" | AC-33 |
 | FR-052 | THE catalog file SHALL state its schema version, which SHALL increase when a field is removed, renamed or changes its meaning | US-9 | derived: FR-051 | AC-33 |
 | FR-053 | THE site SHALL use the dark theme until the user chooses the light one, and SHALL remember the choice in that browser | US-1 | SRC-7 | AC-34 |
+| FR-054 | THE site SHALL take all interface text from one localization file; artifact text, commands and search words are not interface text | US-4 | SRC-8 | AC-35 |
+| FR-055 | THE automated checks SHALL report the website build, the website tests and the plugin checks as separate results, and neither the website nor the plugin checks SHALL wait for the other | US-4 | SRC-8 | AC-36 |
+| FR-056 | IF `main` has a newer commit than the one that was built THEN THE automation SHALL NOT publish it | US-4 | SRC-8 | AC-37 |
+| FR-057 | WHEN the site was published THE automation SHALL compare the commit in the live `catalog.json` with the published one and fail if they still differ after 10 minutes | US-4 | SRC-8 | AC-37 |
 
 ## 7. Non-functional requirements
 
@@ -229,7 +234,7 @@ As a tool author, I want a stable catalog file, so that my tool can list and sea
 | NFR-008 | Reliability | The same commit gives the same catalog | Two builds of one commit produce identical catalog data | V-6 | derived: FR-001 · G-4 |
 | NFR-009 | Testability | Tests need no live service | All ACs pass with network access blocked | V-6 | derived: FR-030 · G-4 |
 
-**Considered, not applicable:** tenancy (public, read-only, no accounts) · LLM cost (no model calls) · data retention (no user data stored) · i18n (English-only marketplace; revisit if content is translated) · runtime observability (static files; build output is the log, FR-029).
+**Considered, not applicable:** tenancy (public, read-only, no accounts) · LLM cost (no model calls) · data retention (no user data stored) · more than one language (D-11) · runtime observability (static files; build output is the log, FR-029).
 
 ## 8. Key entities & data
 
@@ -500,6 +505,9 @@ Levels: **unit** (logic alone) · **build** (the build run on a fixture marketpl
 | AC-32 | Given the query "terraform" without results, Then "Request a skill" links to the repository's new-issue page with "terraform" in the text; Given the `migrate` page, Then "Report a problem" contains `migrate`, `db-kit`, its version, the page address and the commit | FR-049, FR-050 | e2e |
 | AC-33 | Given the fixture, When the site is built, Then `catalog.json` has `schemaVersion` 1 and 10 artifacts with every field of IF-6, and every `url` leads to an existing page | FR-051, FR-052 | build |
 | AC-34 | Given a first visit on a system set to light mode, When the site opens, Then it is dark; and after "Light theme" is chosen, it is light on every page and after a reload | FR-053 | e2e |
+| AC-35 | Given the source of the components, layouts, pages and shared code, When it is checked, Then it contains no interface text, and every text in the localization file is used with exactly the values it needs | FR-054 | unit |
+| AC-36 | Given the automation definition, Then its results are named "Website build", "Website tests", "Publish website" and "Plugin checks", and the first two and the last do not depend on each other | FR-055 | unit |
+| AC-37 | Given `main` has moved on, When an older run reaches publishing, Then it is skipped; Given the live site keeps showing an older commit, Then the run fails | FR-056, FR-057 | unit, and a check on GitHub |
 
 ### 13.2 Other verification
 
@@ -553,6 +561,8 @@ None.
 | D-8 | Which design? | One design, the prototype in `site/design/`; dark by default instead of following the system setting | FR-053 replaces the earlier system-setting rule in NFR-007 | user (SRC-7) | 2026-12-23 |
 | D-9 | How is the interface built? | Astro with React for the interactive parts (search, filters, copy, plugin set, theme) and MiniSearch. Extends D-3 | About 69 KB more to download, within NFR-002; pages stay readable without JavaScript | user | 2026-12-23 |
 | D-10 | Does the site launch with content? | Yes, with one small plugin | `vitest-kit`, chosen by the assistant because it is the user's own work and not tied to another project | user / assistant | 2026-12-23 |
+| D-11 | Which languages? | English only | One localization file; a second language would also need its own addresses and a switch | user (SRC-8) | 2026-12-24 |
+| D-12 | Which changes rebuild the site? | Every pull request and every push to `main`, without a path filter; publishing waits for the build and the tests | A skipped required check would block a pull request | user (SRC-8) | 2026-12-24 |
 
 ## 17. Open questions
 
@@ -586,7 +596,7 @@ Q-1 became D-4 and Q-2 became D-5 when revision 1 was approved.
 | GitHub link (§11a) | In the footer, not the header | Follows the approved prototype; keeps the header on a phone to two rows |
 | Merge commits (FR-043) | A merge counts as one change, on the day it reached `main` | Visitors see published changes, not drafts |
 
-Not verified yet: AC-20 on GitHub itself, V-1 to V-4 and V-9 to V-13, which need the published site.
+Not verified yet: AC-20, AC-36 and AC-37 on GitHub itself, V-1 to V-4 and V-9 to V-13, which need the published site.
 
 ## 20. Revision log
 
@@ -598,6 +608,7 @@ Not verified yet: AC-20 on GitHub itself, V-1 to V-4 and V-9 to V-13, which need
 | 2 | 2026-12-23 | approved | Approved by the user in chat, together with the design; Q-3 stays open and Q-4 uses its default |
 | 2 | 2026-12-24 | approved | Recorded D-9, D-10 (user decisions) and the differences as built (§19); no requirement changed |
 | 3 | 2026-12-24 | approved | Dependencies of a plugin on its page and in IF-6, as approved by the user in `docs/specs/2026-12-24-plugin-collection.md` (FR-16) |
+| 4 | 2026-12-24 | approved | Localization file, separate checks and safer publishing, as approved by the user in chat (SRC-8): FR-054 to FR-057, AC-35, AC-36, AC-37, D-11, D-12 |
 
 ## 21. Traceability matrix
 
@@ -656,6 +667,10 @@ Not verified yet: AC-20 on GitHub itself, V-1 to V-4 and V-9 to V-13, which need
 | FR-051 | SRC-2 "Version 2" | G-7 | US-9 | AC-33 | test (build) |
 | FR-052 | derived: FR-051 | G-7 | US-9 | AC-33 | test (build) |
 | FR-053 | SRC-7 | G-1 | US-1 | AC-34 | test (e2e) |
+| FR-054 | SRC-8 | G-4 | US-4 | AC-35 | test (unit) |
+| FR-055 | SRC-8 | G-4 | US-4 | AC-36 | test (unit) |
+| FR-056 | SRC-8 | G-4 | US-4 | AC-37 | test (unit), inspection |
+| FR-057 | SRC-8 | G-4 | US-4 | AC-37 | inspection |
 | NFR-001 | derived: FR-004 | G-1 | US-1 | V-5 | measurement |
 | NFR-002 | SRC-4 | G-1 | US-1 | V-5 | measurement |
 | NFR-003 | SRC-4 | G-4 | US-4 | V-6 | measurement |

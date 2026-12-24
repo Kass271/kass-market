@@ -2,22 +2,23 @@
 import { getCatalog } from '../catalog/index.ts';
 import Command from '../components/Command.tsx';
 import { RunsBadge } from '../components/Tags.tsx';
+import { rich, t } from '../i18n/index.ts';
 import Base from '../layouts/Base.astro';
 import { addCommand, installCommand } from '../lib/format.ts';
 
 const { artifacts, marketplace: { name: market } } = getCatalog();
 const plugin = artifacts.find((a) => a.type === 'plugin')?.name ?? '<plugin>';
 ---
-<Base title="Get started">
+<Base title={t('site.getStarted')}>
   <div class="wrap page">
-    <header><h1>Get started</h1></header>
+    <header><h1>{t('site.getStarted')}</h1></header>
     <div class="steps">
-      <section><h2>Add the marketplace</h2><p>Do this once per computer. Type it in a Claude Code session.</p><Command client:load text={addCommand} /></section>
-      <section><h2>Install a plugin</h2><p>Every plugin page has this command ready to copy. For example:</p><Command client:load text={installCommand(plugin, market)} /></section>
-      <section><h2>Update</h2><p>Get the latest list first, then update a plugin from your terminal.</p><Command client:load text={`/plugin marketplace update ${market}`} /><Command client:load text={`claude plugin update ${plugin}@${market}`} /></section>
-      <section><h2>Turn on auto-update</h2><p>It is off by default. In Claude Code, open <code>/plugin</code>, choose <strong>Marketplaces</strong>, select <strong>{market}</strong> and turn on auto-update.</p></section>
-      <section><h2>Remove a plugin</h2><p>Run this in your terminal.</p><Command client:load text={`claude plugin uninstall ${plugin}@${market}`} /></section>
-      <section><h2>Before you install</h2><p>Plugins marked <RunsBadge /> contain hooks, servers or executables that can run on your computer with your permissions. Their pages list every command.</p></section>
+      <section><h2>{t('start.addTitle')}</h2><p>{t('start.addText')}</p><Command client:load text={addCommand} /></section>
+      <section><h2>{t('start.installTitle')}</h2><p>{t('start.installText')}</p><Command client:load text={installCommand(plugin, market)} /></section>
+      <section><h2>{t('start.updateTitle')}</h2><p>{t('start.updateText')}</p><Command client:load text={`/plugin marketplace update ${market}`} /><Command client:load text={`claude plugin update ${plugin}@${market}`} /></section>
+      <section><h2>{t('start.autoTitle')}</h2><p>{rich('start.autoText', { command: <code>/plugin</code>, menu: <strong>{t('start.autoMenu')}</strong>, market: <strong>{market}</strong> })}</p></section>
+      <section><h2>{t('start.removeTitle')}</h2><p>{t('start.removeText')}</p><Command client:load text={`claude plugin uninstall ${plugin}@${market}`} /></section>
+      <section><h2>{t('start.beforeTitle')}</h2><p>{rich('start.beforeText', { badge: <RunsBadge /> })}</p></section>
     </div>
   </div>
 </Base>

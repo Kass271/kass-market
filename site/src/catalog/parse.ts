@@ -5,6 +5,7 @@ import { posix } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 import { GITHUB } from '../config.ts';
+import { t } from '../i18n/index.ts';
 import type { Artifact, ArtifactType, Dependency, RunsCode } from '../lib/types.ts';
 import type { Tree } from './tree.ts';
 
@@ -171,11 +172,11 @@ export function parseMarket(tree: Tree): ParsedMarket {
       const file = `${root}/hooks/hooks.json`;
       const parsed = json(file, HookFile);
       for (const [event, groups] of Object.entries(parsed?.hooks ?? {})) {
-        const commands = groups.flatMap((g) => g.hooks.map((h) => ({ matcher: g.matcher || 'every use', command: words(h.command, h.args) || words(h.url, h.prompt, h.server, h.tool) || (h.type ?? 'hook') })));
-        for (const { matcher, command } of commands) runs.push({ kind: 'hook', label: `Hook: ${event}, for ${matcher}`, command });
+        const commands = groups.flatMap((g) => g.hooks.map((h) => ({ matcher: g.matcher || t('runs.everyUse'), command: words(h.command, h.args) || words(h.url, h.prompt, h.server, h.tool) || (h.type ?? 'hook') })));
+        for (const { matcher, command } of commands) runs.push({ kind: 'hook', label: t('runs.hook', { event, matcher }), command });
         parts.push([file, { ...base, type: 'hook', name: event, description: commands.map((c) => `${c.matcher}: ${c.command}`).join('. '), path: file }, groups]);
       }
-      for (const module of [parsed?.modules ?? []].flat()) runs.push({ kind: 'mod', label: 'Mod', command: module });
+      for (const module of [parsed?.modules ?? []].flat()) runs.push({ kind: 'mod', label: t('runs.mod'), command: module });
     }
     if (has('.mcp.json')) {
       const file = `${root}/.mcp.json`;
@@ -184,17 +185,17 @@ export function parseMarket(tree: Tree): ParsedMarket {
         // Only the command or address: `env` and `headers` may hold credentials.
         const command = words(server.command, server.args) || words(server.url);
         if (!command) report(file, `server "${name}" has no command or url`);
-        runs.push({ kind: 'mcp', label: `MCP server: ${name}`, command });
+        runs.push({ kind: 'mcp', label: t('runs.mcp', { name }), command });
         parts.push([file, { ...base, type: 'mcp', name, description: command, path: file }, server]);
       }
     }
     if (has('.lsp.json')) {
-      for (const [name, server] of Object.entries(json(`${root}/.lsp.json`, ServerMap) ?? {})) runs.push({ kind: 'lsp', label: `Language server: ${name}`, command: words(server.command, server.args) });
+      for (const [name, server] of Object.entries(json(`${root}/.lsp.json`, ServerMap) ?? {})) runs.push({ kind: 'lsp', label: t('runs.lsp', { name }), command: words(server.command, server.args) });
     }
     if (has('monitors/monitors.json')) {
-      for (const monitor of json(`${root}/monitors/monitors.json`, z.array(z.looseObject({ name: z.string().optional(), command: z.string() }))) ?? []) runs.push({ kind: 'monitor', label: `Monitor: ${monitor.name ?? 'unnamed'}`, command: monitor.command });
+      for (const monitor of json(`${root}/monitors/monitors.json`, z.array(z.looseObject({ name: z.string().optional(), command: z.string() }))) ?? []) runs.push({ kind: 'monitor', label: t('runs.monitor', { name: monitor.name ?? t('runs.unnamed') }), command: monitor.command });
     }
-    for (const file of files.filter((f) => f.startsWith('bin/'))) runs.push({ kind: 'bin', label: 'Command-line tool', command: file });
+    for (const file of files.filter((f) => f.startsWith('bin/'))) runs.push({ kind: 'bin', label: t('runs.bin'), command: file });
 
     const readme = files.find((f) => /^readme\.md$/i.test(f));
     const description = entry.description ?? manifest.description;

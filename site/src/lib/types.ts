@@ -1,13 +1,6 @@
 export const TYPES = ['plugin', 'skill', 'agent', 'command', 'hook', 'mcp'] as const;
 export type ArtifactType = (typeof TYPES)[number];
 
-export const TYPE_LABEL: Record<ArtifactType, string> = {
-  plugin: 'Plugin', skill: 'Skill', agent: 'Agent', command: 'Command', hook: 'Hook', mcp: 'MCP server',
-};
-export const TYPE_PLURAL: Record<ArtifactType, string> = {
-  plugin: 'Plugins', skill: 'Skills', agent: 'Agents', command: 'Commands', hook: 'Hooks', mcp: 'MCP servers',
-};
-
 /** Something in a plugin that can run on the user's computer. */
 export interface RunsCode {
   kind: 'hook' | 'mcp' | 'lsp' | 'monitor' | 'mod' | 'bin';

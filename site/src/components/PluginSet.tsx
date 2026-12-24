@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { Children, useEffect, useRef, useState } from 'react';
+import { rich, t } from '../i18n/index.ts';
 import { href, pagePath, projectInstall, settingsSnippet, SITE } from '../lib/format.ts';
 import { useInBrowser, usePluginSet, writeSet } from '../lib/plugin-set.ts';
 import Command from './Command.tsx';
@@ -24,30 +25,30 @@ export default function PluginSet({ plugins, market }: Props) {
 
   return (
     <>
-      <header><h1 ref={heading} tabIndex={-1}>{link ? 'A shared plugin set' : 'My plugin set'}</h1></header>
-      {missing.length > 0 && <div className="message warn"><p>Not in this marketplace: <strong>{missing.join(', ')}</strong></p></div>}
+      <header><h1 ref={heading} tabIndex={-1}>{link ? t('set.sharedTitle') : t('set.title')}</h1></header>
+      {missing.length > 0 && <div className="message warn"><p>{Children.toArray(rich('set.missing', { plugins: <strong>{missing.join(', ')}</strong> }))}</p></div>}
       {ready && !names.length && (
-        <div className="message"><h2>Your set is empty</h2><p>Add plugins from the catalog to get one configuration for your whole team.</p><a className="btn primary" href={href('/')}>Browse the catalog</a></div>
+        <div className="message"><h2>{t('set.emptyTitle')}</h2><p>{t('set.emptyText')}</p><a className="btn primary" href={href('/')}>{t('set.browse')}</a></div>
       )}
       {names.length > 0 && (
         <>
           {link && !same && (
-            <div className="message"><p>{own.length ? `You already have a set of ${own.length}. Using this one replaces it.` : 'Use this set to change it or share it again.'}</p><button className="btn primary" type="button" onClick={adopt}>Use this set</button></div>
+            <div className="message"><p>{own.length ? t('set.replace', { count: own.length }) : t('set.adoptText')}</p><button className="btn primary" type="button" onClick={adopt}>{t('set.adopt')}</button></div>
           )}
           <section>
-            <h2>{names.length} {names.length === 1 ? 'plugin' : 'plugins'}</h2>
+            <h2>{t('set.count', { count: names.length })}</h2>
             <ul className="rows">
               {names.map((name) => plugins.find((p) => p.name === name)!).map((p) => (
                 <li className="set-row" key={p.name}>
                   <div><a href={href(pagePath(p.name))}>{p.name}</a><div className="tags">{p.runs && <RunsBadge />}<span className="quiet">{p.description}</span></div></div>
-                  {!link && <button className="btn" type="button" aria-label={`Remove ${p.name}`} onClick={() => change(own.filter((n) => n !== p.name))}>Remove</button>}
+                  {!link && <button className="btn" type="button" aria-label={t('set.removePlugin', { plugin: p.name })} onClick={() => change(own.filter((n) => n !== p.name))}>{t('set.remove')}</button>}
                 </li>
               ))}
             </ul>
           </section>
-          <section><h2>1. Add the settings to your project</h2><p>Merge this into <code>.claude/settings.json</code> and commit it. Do not replace the file, or you lose the settings already in it.</p><Command block text={settingsSnippet(names, market)} /></section>
-          <section><h2>2. Each person installs the plugins</h2><p>The settings alone do not install anything. After trusting the project folder in Claude Code, each person runs this in a terminal:</p><Command block text={projectInstall(names, market)} /></section>
-          {!link && <section><h2>Share this set</h2><Command text={`${SITE}/set/?plugins=${names.join(',')}`} /><div><button className="btn" type="button" onClick={() => change([])}>Clear set</button></div></section>}
+          <section><h2>{t('set.settingsTitle')}</h2><p>{Children.toArray(rich('set.settingsText', { file: <code>.claude/settings.json</code> }))}</p><Command block text={settingsSnippet(names, market)} /></section>
+          <section><h2>{t('set.installTitle')}</h2><p>{t('set.installText')}</p><Command block text={projectInstall(names, market)} /></section>
+          {!link && <section><h2>{t('set.share')}</h2><Command text={`${SITE}/set/?plugins=${names.join(',')}`} /><div><button className="btn" type="button" onClick={() => change([])}>{t('set.clear')}</button></div></section>}
         </>
       )}
     </>
