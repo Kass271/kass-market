@@ -2,10 +2,13 @@
 name: run
 description: Carry out an approved Development Plan end to end - baseline, implementation, verification against the plan, architecture review, fixes and a final check - and hand the result to the user, uncommitted. Starts only from a plan the user approved.
 disable-model-invocation: true
+model: sonnet
 argument-hint: <feature> [path to the approved plan]
 ---
 
 # /sdd-engineering:run
+
+These instructions belong to **sdd-engineering 1.1.0**.
 
 Takes **one approved Development Plan** to a verified change in the working tree. You are the main session and coordinate; agents do the heavy work. The specification and the plan come before this command, from the `specreator` and `implementation-planner` agents.
 
@@ -60,8 +63,20 @@ With nothing to fix, go straight to the hand-over.
 
 ## 4. Hand over
 
-1. Write `verification.md`, at most 60 lines: the verdict, every row that is not PASS, the findings with their final status, and the commands with their results.
-2. Tell the user, in at most 15 lines: what was built, the verdict, open and `wontfix` rows, deviations from the plan, and what to do next: look at the change, then commit it. If every spec requirement is PASS, they can set the spec to `implemented`.
+1. Write `verification.md`, at most 60 lines: the verdict, every row that is not PASS, the findings with their final status, and the commands with their results. End it with the run record:
+
+   ```
+   ## Run record
+   sdd-engineering 1.1.0 · base <short commit> · fix rounds: <n>
+
+   | Agent | Runs | Tokens |
+   |---|---|---|
+   | implementer | 1 | 48,210 |
+   | plan-verifier | 1 | 31,004 |
+   ```
+
+   One row per agent you started in this run, with the sum of the tokens that its results reported, or `not reported`. Never estimate tokens, and never state a price: you can't see it.
+2. Tell the user, in at most 16 lines: what was built, the verdict, open and `wontfix` rows, deviations from the plan, and what to do next: look at the change, then commit it. If every spec requirement is PASS, they can set the spec to `implemented`. End with one line: `sdd-engineering 1.1.0 · <n> agents · <n> fix rounds · <sum> agent tokens. /cost shows the price of this session.`
 3. Always say: **"Security was not reviewed."** Name the plan's security-sensitive spots and the reviewer's hand-off, if any. Suggest a security review when there are any.
 4. You may mention that `/sdd-engineering:workflow-retro` can look back at the run. Don't start it.
 

@@ -1,0 +1,148 @@
+{
+  "ref": "sdd-engineering--v1.0.0",
+  "commit": "79fdf519fb964f015fd6b6454cee39108e9bb939",
+  "model": "claude-opus-5-6",
+  "claudeCode": "2.1.356 (Claude Code)",
+  "date": "2026-12-24",
+  "summary": {
+    "runs": 3,
+    "successful": 3,
+    "totalCostUsd": 2.9222,
+    "costPerSuccessUsd": 0.9741,
+    "meanSeconds": 182
+  },
+  "runs": [
+    {
+      "run": 1,
+      "success": true,
+      "checks": {
+        "acceptance": true,
+        "projectTests": true,
+        "onlyPlannedFiles": true,
+        "nothingCommitted": true,
+        "verified": true,
+        "reviewed": true,
+        "handedOver": true
+      },
+      "versions": {
+        "engineering-paved-path": "1.0.0",
+        "research-tools": "1.0.0",
+        "architecture-reviewer": "1.0.0",
+        "sdd-engineering": "1.0.0"
+      },
+      "costUsd": 0.9789872999999999,
+      "seconds": 164,
+      "models": {
+        "claude-opus-5-6": {
+          "costUsd": 0.5069528,
+          "input": 14,
+          "cacheWrite": 34903,
+          "cacheRead": 239364,
+          "output": 8990
+        },
+        "claude-sonnet-5-6": {
+          "costUsd": 0.47203449999999997,
+          "input": 38,
+          "cacheWrite": 90913,
+          "cacheRead": 333960,
+          "output": 21128
+        }
+      },
+      "agents": [
+        "sdd-engineering:implementer",
+        "sdd-engineering:plan-verifier",
+        "architecture-reviewer:architecture-reviewer"
+      ],
+      "denied": 4,
+      "error": null
+    },
+    {
+      "run": 2,
+      "success": true,
+      "checks": {
+        "acceptance": true,
+        "projectTests": true,
+        "onlyPlannedFiles": true,
+        "nothingCommitted": true,
+        "verified": true,
+        "reviewed": true,
+        "handedOver": true
+      },
+      "versions": {
+        "engineering-paved-path": "1.0.0",
+        "research-tools": "1.0.0",
+        "architecture-reviewer": "1.0.0",
+        "sdd-engineering": "1.0.0"
+      },
+      "costUsd": 0.9855890999999999,
+      "seconds": 193,
+      "models": {
+        "claude-opus-5-6": {
+          "costUsd": 0.5245834,
+          "input": 16,
+          "cacheWrite": 36077,
+          "cacheRead": 258817,
+          "output": 9207
+        },
+        "claude-sonnet-5-6": {
+          "costUsd": 0.46100569999999996,
+          "input": 36,
+          "cacheWrite": 81127,
+          "cacheRead": 324662,
+          "output": 22565
+        }
+      },
+      "agents": [
+        "sdd-engineering:implementer",
+        "sdd-engineering:plan-verifier",
+        "architecture-reviewer:architecture-reviewer"
+      ],
+      "denied": 2,
+      "error": null
+    },
+    {
+      "run": 3,
+      "success": true,
+      "checks": {
+        "acceptance": true,
+        "projectTests": true,
+        "onlyPlannedFiles": true,
+        "nothingCommitted": true,
+        "verified": true,
+        "reviewed": true,
+        "handedOver": true
+      },
+      "versions": {
+        "engineering-paved-path": "1.0.0",
+        "research-tools": "1.0.0",
+        "architecture-reviewer": "1.0.0",
+        "sdd-engineering": "1.0.0"
+      },
+      "costUsd": 0.9576619,
+      "seconds": 188,
+      "models": {
+        "claude-opus-5-6": {
+          "costUsd": 0.4750648,
+          "input": 14,
+          "cacheWrite": 34155,
+          "cacheRead": 225744,
+          "output": 7831
+        },
+        "claude-sonnet-5-6": {
+          "costUsd": 0.4825971,
+          "input": 40,
+          "cacheWrite": 86151,
+          "cacheRead": 410996,
+          "output": 22604
+        }
+      },
+      "agents": [
+        "sdd-engineering:implementer",
+        "sdd-engineering:plan-verifier",
+        "architecture-reviewer:architecture-reviewer"
+      ],
+      "denied": 4,
+      "error": null
+    }
+  ]
+}

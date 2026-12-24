@@ -51,6 +51,7 @@ test('leftovers of one project or computer are found with their line', () => {
 test('documentation must be complete and match the version', () => {
   expectProblem('plugins/research-tools/README.md', (t) => t.replace('## Limits', '## Other'), /no section "Limits"/);
   expectProblem('plugins/research-tools/CHANGELOG.md', (t) => t.replace('## 1.0.0', '## 0.9.0'), /newest entry in CHANGELOG\.md is 0\.9\.0/);
+  expectProblem('plugins/sdd-engineering/skills/run/SKILL.md', append('From sdd-engineering 0.9.0.'), /says "sdd-engineering 0\.9\.0"/);
   expectProblem('plugins/research-tools/README.md', append('[x](missing.md)'), /missing\.md, which does not exist/);
   expectProblem('plugins/research-tools/README.md', append('[x](../../README.md)'), /outside the plugin/);
 });
