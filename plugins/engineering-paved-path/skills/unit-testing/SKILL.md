@@ -5,7 +5,7 @@ description: Rules for reliable Vitest unit tests in TypeScript - fixed clock, c
 
 # Unit testing (`*.test.ts`)
 
-Six rules for unit tests with Vitest. Follow the project's own test conventions where they are stricter.
+Six rules for unit tests with Vitest. Follow the project's own test conventions where they are stricter. With another test framework or language, the same rules apply; use its equivalent of each call.
 
 Check any Vitest API you are unsure of against the installed version, not memory.
 

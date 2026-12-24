@@ -1,0 +1,23 @@
+{
+  "name": "sdd-engineering",
+  "version": "1.0.0",
+  "description": "Spec-Driven Development from an idea to a verified change: specification, plan, implementation, verification and retrospective.",
+  "author": {
+    "name": "Kass271"
+  },
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "engineering-paved-path",
+      "version": "^1.0.0"
+    },
+    {
+      "name": "research-tools",
+      "version": "^1.0.0"
+    },
+    {
+      "name": "architecture-reviewer",
+      "version": "^1.0.0"
+    }
+  ]
+}

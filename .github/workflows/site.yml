@@ -36,9 +36,12 @@ jobs:
           npm install --global @anthropic-ai/claude-code@2
           claude plugin validate . --strict
           for plugin in plugins/*/; do claude plugin validate "$plugin" --strict; done
-      - name: Test the release script
+      - name: Check the plugins and test the scripts
         working-directory: .
-        run: node --test scripts/plugin-release.test.mjs
+        run: |
+          node scripts/check-plugins.mjs
+          node --test scripts/*.test.mjs
+          python3 -B plugins/sdd-engineering/skills/workflow-retro/scripts/test_retro_stats.py
       - run: npm run typecheck
       - run: npm test
       - run: npx playwright install --with-deps chromium firefox webkit

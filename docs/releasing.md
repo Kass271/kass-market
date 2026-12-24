@@ -19,7 +19,14 @@ users until you run it.** If a step fails, it restores the starting state.
 - **Users without auto-update** get either change only after running
   `claude plugin update <plugin>@<marketplace>`. For a harmful release, tell them.
 - **Only the plugin's directory is restored.** Undo changes to `marketplace.json` separately.
+- **Update `CHANGELOG.md` with the version.** `scripts/check-plugins.mjs` fails when the newest entry
+  and the version differ, so raise both in the pull request and release without `patch`, `minor` or
+  `major`.
+- **Release dependencies first.** Version ranges such as `^1.0.0` are resolved through the release tags.
+  For the first release: `engineering-paved-path`, `research-tools`, `architecture-reviewer`, `sdd-engineering`.
+- **A major version of a dependency** also needs a new range in every plugin that depends on it. The
+  same check names them.
 - **Set `version` only in `plugin.json`**, never in the marketplace entry.
 - **The catalog site needs no script.** It is published from `main`, so revert the commit there.
 
-Tests: `node --test scripts/plugin-release.test.mjs`
+Tests: `node --test scripts/*.test.mjs`

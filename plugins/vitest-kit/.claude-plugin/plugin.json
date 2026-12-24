@@ -1,6 +1,0 @@
-{
-  "name": "vitest-kit",
-  "version": "1.0.0",
-  "description": "Rules that help Claude write reliable Vitest unit tests in TypeScript projects.",
-  "author": { "name": "Kass271" }
-}

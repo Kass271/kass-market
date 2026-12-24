@@ -1,0 +1,9 @@
+{
+  "name": "research-tools",
+  "version": "1.0.0",
+  "description": "A read-only researcher that answers questions about a repository or the outside world, with evidence for every conclusion.",
+  "author": {
+    "name": "Kass271"
+  },
+  "license": "MIT"
+}

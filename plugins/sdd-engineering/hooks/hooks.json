@@ -1,0 +1,13 @@
+{
+  "description": "Keeps the plan-verifier agent read-only. Does nothing for other agents or the main session.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/readonly-bash.sh\" sdd-engineering:plan-verifier tests" }
+        ]
+      }
+    ]
+  }
+}
