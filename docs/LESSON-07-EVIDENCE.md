@@ -6,7 +6,7 @@ Checked on 2026-12-24 with Claude Code 2.1.356; the evaluation after the rollbac
 |---|---|---|
 | 1.0.0 works without local DevDigest files | Met | Installed from GitHub into an empty project with an empty Claude Code configuration. No installed file mentions DevDigest. The benchmark ran complete workflows in a project of its own: 3 of 3 successful |
 | Dependencies install and activate without errors | Met | `claude plugin list --json`: `sdd-engineering` and its three dependencies enabled, no errors |
-| The catalog shows current plugins and versions | **Open** | The build is verified, but the site is not online: the repository is private and Pages is off |
+| The catalog shows current plugins and versions | Met | <https://kass271.github.io/kass-market/> shows the four plugins with the versions on `main`: `sdd-engineering` 1.1.0, the others 1.0.0. The `stable` channel may be on an older version |
 | A trace confirms the active version | Met | See below |
 | New 1.1.0 behaviour passes the evaluation | Met | `run-record`: 1.0 in three runs; 1.0.0 scores 0.33. [Results](../evals/results-history/1.1.0.json) |
 | Cost per successful workflow, before and after | Met | $0.97 and $0.68, −31%. [COST-BASELINE.md](COST-BASELINE.md) |
