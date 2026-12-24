@@ -29,7 +29,7 @@ export function readEvents(lines) {
     seconds: Math.round(results.reduce((sum, r) => sum + (r.duration_ms ?? 0), 0) / 1000),
     models: Object.fromEntries(Object.entries(last?.modelUsage ?? {}).map(([name, u]) => [name, { costUsd: u.costUSD, input: u.inputTokens, cacheWrite: u.cacheCreationInputTokens, cacheRead: u.cacheReadInputTokens, output: u.outputTokens }])),
     agents,
-    denied: (last?.permission_denials ?? []).map((d) => d.tool_input?.command ?? d.tool_name),
+    denied: last?.permission_denials?.length ?? 0,
     finalMessage: last?.result ?? '',
     error: !last || last.is_error ? (last?.result ?? 'no result') : null,
   };
