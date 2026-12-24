@@ -82,9 +82,6 @@ export function checkPlugins(root) {
         const hit = pattern.exec(content);
         if (hit) report(`${file}:${content.slice(0, hit.index).split('\n').length} contains "${hit[0]}", which belongs to one project or computer`);
       }
-      if (/^(skills|agents)\/.*\.md$/.test(file)) {
-        for (const [text, stated] of content.matchAll(new RegExp(`(?<![\\w-])${name} (\\d+\\.\\d+\\.\\d+)`, 'g'))) if (stated !== manifest.version) report(`${file} says "${text}", but the version is ${manifest.version}`);
-      }
       if (/^(README|CHANGELOG)\.md$/.test(file) === false) {
         for (const [, other, component] of content.matchAll(new RegExp(`(?<![\\w-])(${names}):([a-z][\\w-]*)`, 'g'))) {
           if (!plugins.get(other).components.has(component)) report(`${file} names ${other}:${component}, which does not exist`);

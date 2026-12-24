@@ -26,8 +26,6 @@ Claude Code installs the needed plugins automatically.
 | `scripts/check-plugins.mjs` | Checks dependencies, references, documentation and portability of all plugins |
 | `scripts/plugin-release.mjs` | [Releasing a plugin and undoing a release](docs/releasing.md) |
 | `.github/workflows/` | `plugins.yml` checks the plugins; `site.yml` builds, tests and publishes the site |
-| `docs/COST-BASELINE.md` | What a run costs, one optimization and the quality gate |
-| `evals/`, `benchmarks/` | Evaluation cases and the cost benchmark of `sdd-engineering`, with recorded results |
 | `docs/specs/` | The specification of the plugin collection |
 
 The marketplace does not depend on the site. The site only reads the marketplace.
