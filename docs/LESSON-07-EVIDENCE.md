@@ -1,6 +1,6 @@
 # Lesson 07: acceptance check
 
-Checked on 2026-12-24 with Claude Code 2.1.356.
+Checked on 2026-12-24 with Claude Code 2.1.356; the evaluation after the rollback ran with 2.1.358.
 
 | Criterion | Result | Evidence |
 |---|---|---|
